@@ -1,5 +1,43 @@
 # Community media credits
 
+## Bumi simulation preview — 2026-11-16
+
+- **Source / author:** [xiaohu97, `demo/langzi_bumi_sim.mp4`](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/demo/langzi_bumi_sim.mp4), revision `5b26bc910ef76fdb9422433b9ea6d63fbee08323`.
+- **Local excerpt:** [bumi-simulation.gif](bumi-simulation.gif) shows seconds 10–18 of the 74.6-second video. The right-hand simulation panel is cropped from the 1920 × 1080 source (`crop=960:1080:960:0`), scaled to 480 × 540, sampled at 10 fps and quantized to at most 96 colors. The 80 frames preserve their order and original playback speed; no interpolation or generated content. The original-video / human-overlay panels and audio are not included. The README links to the full upstream comparison video.
+- **Context:** The author's Isaac Lab rollout of the 40k-iteration Bumi policy on a video-derived nine-dance example excluded from LAFAN1 training, rendered in MuJoCo. This is a selected simulation excerpt, not real-robot control, a MuJoCo closed-loop test, a broad held-out benchmark or an independent rerun. The complete example's [result summary](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/examples/langzi/traj_040000_summary.json) reports 74.64 seconds, normalized return 0.7915 and no terminations.
+- **Rights:** Contributed by the project owner for this listing. The upstream repository excludes `demo/` and `examples/langzi/` from its MIT code license; source footage, derived motion and robot assets retain their respective rights. This preview is excluded from the collection's CC0 dedication. See the [upstream license notes](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/README.md#许可证).
+
+Conversion (FFmpeg 8.1.2):
+
+```sh
+ffmpeg -ss 10 -t 8 -i langzi_bumi_sim.mp4 -filter_complex \
+  "crop=960:1080:960:0,fps=10,scale=480:540:flags=lanczos,setsar=1,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+  -an -loop 0 bumi-simulation.gif
+```
+
+## XMimic preview — 2026-11-12
+
+- **Source / author:** [Nico Bohlinger, `figures/xmimic.gif`](https://github.com/nico-bohlinger/xmimic/blob/54860e100251fa80143627565568d5e6b0ff2c2b/figures/xmimic.gif), revision `54860e100251fa80143627565568d5e6b0ff2c2b`. Embedded directly from the pinned upstream revision at 480 pixels wide, preserving aspect ratio, frame order and timing, with no local copy or re-encoding.
+- **Context:** An XMimic policy after 54 seconds of training on four H100s (the target checkpoint of a four-GPU run of the first release) on a LAFAN1 dance clip, replayed in MuJoCo on a CPU. The left panel repeats the reported times to BlinkMimic's target. This is one demonstration, not the 40-clip evaluation or an experiment rerun by this collection.
+- **Rights:** Derived from LAFAN1 (Ubisoft La Forge, CC BY-NC-ND 4.0), so it is excluded from the upstream MIT License and for non-commercial use only. Rights remain with the source owners, and this preview is excluded from this collection's CC0 dedication. See the [upstream terms](https://github.com/nico-bohlinger/xmimic/blob/54860e100251fa80143627565568d5e6b0ff2c2b/README.md#license).
+
+## XSoma preview — 2026-11-12
+
+- **Source / author:** [Nico Bohlinger, `figures/xsoma.gif`](https://github.com/nico-bohlinger/xsoma/blob/835410a2646c224addd536b3fb857ca84260ff7a/figures/xsoma.gif), revision `835410a2646c224addd536b3fb857ca84260ff7a`. Embedded directly from the pinned upstream revision at 480 pixels wide, preserving aspect ratio, frame order and timing, with no local copy or re-encoding.
+- **Context:** An XSoma policy after 46 seconds of training on four H100s, following a sequence of velocity commands over Holosoma's rough ground and pits, replayed in MuJoCo. The left panel repeats the reported times to Holosoma's tracking bar. This is one demonstration, not the 2048-episode evaluation or an experiment rerun by this collection.
+- **Rights:** Rendered by the author from the MIT-licensed repository, whose G1 model derives from Holosoma (Apache-2.0) and Unitree's description (BSD-3-Clause). Rights remain with the source owners, and this preview is excluded from this collection's CC0 dedication. See the [upstream license](https://github.com/nico-bohlinger/xsoma/blob/835410a2646c224addd536b3fb857ca84260ff7a/README.md#license).
+
+## BlinkMimic 2 preview — 2026-11-12
+
+- **Source / author:** [Jiayu Li, `docs/media/hero.gif`](https://github.com/jyl681/blinkmimic2/blob/850de91c4c26ed1337b36259391d2a4f21c89198/docs/media/hero.gif), revision `850de91c4c26ed1337b36259391d2a4f21c89198`. Embedded directly from the pinned upstream revision at 480 pixels wide, preserving aspect ratio, frame order and timing; no local copy or re-encoding.
+- **Context:** The released seed-1 policy after 15.6 minutes of training on one RTX 4090, on four BONES-SEED clips (backflip, hip-hop dance, high jump, fall and get up), each played from its first frame; the translucent blue robot is the reference motion. Upstream states that every clip shown was tracked to its end in the full evaluation. This is one demonstration, not the 129,491-clip evaluation or an experiment rerun by this collection.
+- **Rights:** Derived from BONES-SEED (Motion Data by Bones Studio) and excluded from the upstream MIT License; subject to the BONES Motion Capture Dataset License Agreement. Rights remain with the source owners; this preview is excluded from this collection's CC0 dedication. See the [upstream terms](https://github.com/jyl681/blinkmimic2/blob/850de91c4c26ed1337b36259391d2a4f21c89198/README.md#acknowledgements).
+
+## Terrain-Grounded Imagination preview — 2026-11-11
+
+- **Source / author:** [Matthias Heyrman, `media/course.gif`](https://github.com/leggedrobotics/terrain-grounded-imagination/blob/8d71d8fa6734088b8ba4f3c846b09aa909e29816/media/course.gif), revision `8d71d8fa6734088b8ba4f3c846b09aa909e29816`. Embedded directly from the pinned upstream revision at 480 pixels wide, preserving aspect ratio, frame order and timing; no local copy or re-encoding.
+- **Context:** The author's simulation demonstration of a G1 walking a course of tilted slabs, stairs and stepping stones. This is one demonstration, not the evaluation behind the reported results or an experiment rerun by this collection.
+
 ## Updated upstream previews — 2026-11-03
 
 These previews are embedded directly from immutable upstream revisions, without local copying, cropping, re-encoding or changes to frame timing. They are author demonstrations, not independent reruns by this collection. Earlier previews and their provenance remain below.

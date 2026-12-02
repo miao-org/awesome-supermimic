@@ -8,7 +8,7 @@
 
 [English](README.md) · 简体中文
 
-[原始论文](https://arxiv.org/abs/2610.28480) · [官方项目](https://supermimic.github.io/) · [交互演示](https://supermimic.github.io/demo/) · [社区项目](#社区项目)
+[原始论文](https://arxiv.org/abs/2610.28480) · [官方项目](https://supermimic.github.io/) · [官方代码](https://github.com/HybridRobotics/supermimic) · [官方讲解](assets/official/supermimic-official-talk-2026.mp4) · [交互演示](https://supermimic.github.io/demo/) · [社区项目](#社区项目)
 
 </div>
 
@@ -40,9 +40,12 @@
 - [社区项目（42）](#社区项目)
   - 🔬 [复现、方法与训练框架（19）](#复现方法与训练框架)
   - 👁️ [感知与地形（4）](#感知地形与四足任务)
+- [社区项目（46）](#社区项目)
+  - 🔬 [复现、方法与训练框架（20）](#复现方法与训练框架)
+  - 👁️ [感知与地形（6）](#感知地形与四足任务)
   - 🦾 [操作与灵巧手（5）](#操作与灵巧手)
   - 💪 [肌肉与交互（3）](#肌肉驱动交互与诊断)
-  - 🤖 [本体移植（7）](#机器人移植与重定向)
+  - 🤖 [本体移植（8）](#机器人移植与重定向)
   - 🚀 [真机部署（2）](#真机部署与-sim2real)
   - 💡 [直观学习（2）](#方法借鉴与探索)
 - [相关方法与基线](#相关方法与基线)
@@ -58,7 +61,7 @@
 Qiayuan Liao、Yiyang Shao、Junfeng Long、Kevin Zakka、Roberto Horowitz、Pieter Abbeel、Koushil Sreenath。<br>
 **UC Berkeley · CoRL 2026 Oral**
 
-[论文](https://arxiv.org/abs/2610.28480) · [PDF](https://arxiv.org/pdf/2610.28480) · [项目主页](https://supermimic.github.io/) · [官方视频](https://supermimic.github.io/media/real/film-1080.mp4) · [浏览器演示](https://supermimic.github.io/demo/)
+[论文](https://arxiv.org/abs/2610.28480) · [PDF](https://arxiv.org/pdf/2610.28480) · [代码](https://github.com/HybridRobotics/supermimic) · [项目主页](https://supermimic.github.io/) · [官方讲解（MP4）](assets/official/supermimic-official-talk-2026.mp4) · [官方视频](https://supermimic.github.io/media/real/film-1080.mp4) · [浏览器演示](https://supermimic.github.io/demo/)
 
 SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再通过短时想象轨迹训练动作跟踪策略。世界模型和策略在同一个循环中持续更新，策略梯度经过学习到的模型。[方法介绍](https://supermimic.github.io/#loop)。
 
@@ -73,9 +76,19 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 世界模型使用 **8 步回放窗口**拟合，策略和 critic 通过 **32 步想象轨迹**学习。更新策略时，世界模型的权重固定，但梯度仍经过模型传回策略。图中蓝色虚线表示梯度，❄️ 表示该阶段权重冻结，🔥 表示该阶段权重参与训练。
 
-作者报告：**单张 H100 训练 3 小时**超过 SONIC 已发布 checkpoint 的回报，**129,514 个动作中失败 25 个**；两张 H100 训练 9.8 小时后失败数为 0。这是训练动作覆盖结果，且两者训练硬件与数据规模不同。[原始结果与计算量口径](https://supermimic.github.io/#compute)。
+SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**。SuperMimic 作者报告，**单张 H100 训练 3 小时**就超过了 SONIC 已发布 checkpoint 的归一化回报（**0.90**）。在这两次训练中，SONIC 的实际耗时是 SuperMimic 的 **50 倍以上**，累计 GPU 小时是 **1,000 倍以上**。两者使用的 GPU 和训练数据不同，SONIC 使用完整数据集，SuperMimic 使用公开子集 BONES-SEED。[SONIC 论文](https://arxiv.org/html/2511.07820v4#S2.SS1) · [官方算力统计](https://supermimic.github.io/#compute)。
 
-**官方代码状态（2026-10-28 核查）：**官方主页提供论文、视频和浏览器演示，尚未链接训练代码仓库。下列条目均为社区实现或扩展。
+在同一批 **129,514 条训练动作**上，SONIC checkpoint 失败 **179 条**，SuperMimic **单张 H100 训练 3 小时**后失败 **25 条**，**两张 H100 训练 9.8 小时**后失败 **0 条**。[官方动作覆盖结果](https://supermimic.github.io/#failures)。
+
+**官方实现（2026-11-10 开源）：** [HybridRobotics/supermimic](https://github.com/HybridRobotics/supermimic) 是项目公开的实现仓库，采用 Apache-2.0 许可，提供基于同级 `mjlab_research` 仓库的 G1 世界模型与策略训练、回放脚本。详见[安装与使用说明](https://github.com/HybridRobotics/supermimic/blob/5efbf114e11f725c31d83e217be987c13c0e4ce2/README.md#setup)。下列条目仍为独立维护的社区实现与扩展。
+
+<p align="center">
+  <a href="assets/official/supermimic-official-talk-2026.mp4">
+    <img src="assets/official/supermimic-official-talk-poster.jpg" width="100%" alt="SuperMimic 官方 CoRL 2026 讲解视频末页：Code open-sourced，链接到 HybridRobotics/supermimic">
+  </a><br>
+  <b>官方 CoRL 2026 讲解视频 · 8 分 35 秒 MP4</b><br>
+  <sub>点击播放或下载。视频涵盖研究动机、可微世界模型、单张 H100 训练结果、G1 真机演示和代码开源。</sub>
+</p>
 
 ## 社区项目
 
@@ -83,7 +96,7 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 **42 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
 
-各分类内，**所有项目统一按 GitHub Stars 降序排列**（2026-11-03 快照；同数按仓库名排序），⭐ 表示编辑推荐，不影响排序。汇总表仍按分类组织，并在分类内遵循相同顺序。徽章动态更新，排列顺序不会自动变化。Stars 体现仓库关注度；结果与演示为上游报告。
+各分类内，**所有项目统一按 GitHub Stars 降序排列**（2026-11-03 快照，本体移植分类更新至 2026-11-16；同数按仓库名排序），⭐ 表示编辑推荐，不影响排序。汇总表仍按分类组织，并在分类内遵循相同顺序。徽章动态更新，排列顺序不会自动变化。Stars 体现仓库关注度；结果与演示为上游报告。
 
 <a name="精选项目"></a>
 
@@ -118,6 +131,10 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 <td valign="top"><strong>约 3.4 分钟，一套策略跟踪全部 40 条动作！</strong> 单张 RTX 4090，3 个种子平均，回报 ≥ 0.82 且连续三个检查点 0/40 失败；附同机 InstantTrack v1.2 对照，仅仿真训练动作。</td>
 </tr>
 <tr>
+<td valign="top" nowrap="nowrap"><strong><a href="#xmimic">XMimic</a></strong>&nbsp;<a href="https://github.com/nico-bohlinger/xmimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/nico-bohlinger/xmimic.svg?style=social"></a><br>作者：Nico Bohlinger、Jan Peters</td>
+<td valign="top"><strong>不到一分钟跟踪全部 40 条 LAFAN1 动作！</strong> 用 JAX 重写 BlinkMimic，把训练迭代拆分到最多四张 H100 上，0.86 分钟达到 BlinkMimic 的目标（4 次运行，不含编译），比单张 H100 上的 BlinkMimic 快 3.7 倍，仅仿真。</td>
+</tr>
+<tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#allmimic">allmimic</a></strong>&nbsp;<a href="https://github.com/Shimingyi/allmimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Shimingyi/allmimic.svg?style=social"></a><br>作者：Shimingyi</td>
 <td valign="top"><strong>约 50 分钟，LAFAN1 零失败、回报 0.91！</strong> 单张 RTX 4090，混合上肢残差与腿部绝对动作，配合均衡采样和加权世界模型损失；不含评测耗时。</td>
 </tr>
@@ -130,13 +147,21 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 <td valign="top"><strong>回报从 0.60 提升到 0.85，且每一步都有消融！</strong> 逐项验证 Actor/Critic 归一化、朝向锚点、模型归一化和学习率修正，公开策略与世界模型权重。</td>
 </tr>
 <tr>
-<td rowspan="2" valign="top"><a href="#感知地形与四足任务">👁️&nbsp;感知与地形（4）</a></td>
+<td rowspan="4" valign="top"><a href="#感知地形与四足任务">👁️&nbsp;感知与地形（6）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#instinctmj--supermimic">InstinctMJ</a></strong>&nbsp;<a href="https://github.com/project-instinct/InstinctMJ/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/project-instinct/InstinctMJ.svg?style=social"></a><br>团队：Project Instinct</td>
 <td valign="top"><strong>让 G1 带着深度视觉走复杂地形！</strong> 单张 RTX 3090 约 2.7 小时，10 条动作成功率 94.9%；仅一个训练种子，尚非大规模泛化验证。</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#go2-supermimic">Go2-SuperMimic</a></strong>&nbsp;<a href="https://github.com/Zhengtianjin/go2-supermimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Zhengtianjin/go2-supermimic.svg?style=social"></a><br>作者：Zhengtianjin</td>
 <td valign="top"><strong>SuperMimic 也能训练四足追逐与闪避！</strong> Go2 三套公开 actor 覆盖平地、障碍与地形，附评测和录制工具；目前仅仿真。</td>
+</tr>
+<tr>
+<td valign="top" nowrap="nowrap"><strong><a href="#terrain-grounded-imagination">Terrain-Grounded Imagination</a></strong>&nbsp;<a href="https://github.com/leggedrobotics/terrain-grounded-imagination/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/leggedrobotics/terrain-grounded-imagination.svg?style=social"></a><br>作者：Matthias Heyrman</td>
+<td valign="top"><strong>学会在稀疏和崎岖地形上的感知式行走</strong>，仿真性能与 PPO 相当，但训练快 6.2 倍：单张 RTX 4090 上 4 万次迭代只需 5.4 小时；已在真机上测试。</td>
+</tr>
+<tr>
+<td valign="top" nowrap="nowrap"><strong><a href="#xsoma">XSoma</a></strong>&nbsp;<a href="https://github.com/nico-bohlinger/xsoma/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/nico-bohlinger/xsoma.svg?style=social"></a><br>作者：Nico Bohlinger、Jan Peters</td>
+<td valign="top"><strong>不到一分钟学会崎岖地形行走！</strong> 用 JAX 和世界模型学习 Holosoma 的 G1 速度跟踪任务，四张 H100 上 0.77 分钟达到 Holosoma 为 FastSAC 设定的门槛（8 次运行），比单张 H100 上的 FastSAC 快 12.3 倍，仅仿真。</td>
 </tr>
 <tr>
 <td rowspan="4" valign="top"><a href="#操作与灵巧手">🦾&nbsp;操作与灵巧手（5）</a></td>
@@ -161,7 +186,7 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 <td valign="top"><strong>Update · MyoFullBody 完成 108/108 条留出动作。</strong> 单张 RTX 5090，16k 迭代 / 9.6 小时，回报 0.90；另有 700 肌肉 MS-Human-700，两个本体均已发布 10k/16k 权重。</td>
 </tr>
 <tr>
-<td rowspan="1" valign="top"><a href="#机器人移植与重定向">🤖&nbsp;本体移植（7）</a></td>
+<td rowspan="1" valign="top"><a href="#机器人移植与重定向">🤖&nbsp;本体移植（8）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-retargeted">SuperMimic Retargeted</a></strong>&nbsp;<a href="https://github.com/tianshuwu/supermimic-retargeted/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tianshuwu/supermimic-retargeted.svg?style=social"></a><br>作者：tianshuwu</td>
 <td valign="top"><strong>一套动作处理流程适配三种机器人！</strong> 为 G1、A3、X2 Ultra 提供 SOMA 重定向、坐标修正和足部接触校验；这是数据工具，不含训练权重。</td>
 </tr>
@@ -311,6 +336,22 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 - **选择时注意：** 时间为 GPU 无其他任务时的训练耗时，不含进程启动和离线评估；评估在仿真中、针对训练动作。 [核查版本](https://github.com/fuyichen0725/blinkmimic/blob/d264658d6c9ce61fb52f9f0f8985a369f3ccc409/README.md)。
 
 <a href="https://github.com/fuyichen0725/blinkmimic/blob/d264658d6c9ce61fb52f9f0f8985a369f3ccc409/docs/static/hero.gif"><img src="assets/community/blinkmimic-demo.gif" width="480" alt="仿真 · 训练 3.1 分钟后的 BlinkMimic 跟踪倒地起身动作"></a><br><sub>上游仿真演示 · 单张 RTX 4090 训练 3.1 分钟，倒地起身动作，蓝色为参考动作；点击查看三种方法的对比</sub>
+
+<br>
+
+<a name="xmimic"></a>
+
+<a name="-xmimic"></a>
+
+### ⭐ XMimic [![GitHub stars](https://img.shields.io/github/stars/nico-bohlinger/xmimic.svg?style=social)](https://github.com/nico-bohlinger/xmimic/stargazers)
+
+[仓库](https://github.com/nico-bohlinger/xmimic) · [安装](https://github.com/nico-bohlinger/xmimic/blob/54860e100251fa80143627565568d5e6b0ff2c2b/README.md#how-to-run) · [结果](https://github.com/nico-bohlinger/xmimic/blob/54860e100251fa80143627565568d5e6b0ff2c2b/README.md#results) · [论文](https://nico-bohlinger.github.io/papers/2026_xmimic_xsoma.pdf)
+
+- **作者：Nico Bohlinger、Jan Peters（TU Darmstadt）。** 用 JAX 重写 BlinkMimic 的 G1 训练器，算法和超参数保持不变。MuJoCo Warp 仿真器（经由 MJX）、回放缓冲区、世界模型、策略和 critic 都编译成 XLA 程序，GPU 不必等待 Python。最多用四张 GPU 时，一张卡采集数据，世界模型学习器和策略学习器同时基于上一轮迭代的结果训练，第四张卡负责 BlinkMimic 在失败处重置所需的全动作评测。
+- **上游报告：** 在 H100 NVL 上，达到 BlinkMimic 的目标（回报 ≥ 0.82 且 40 条 LAFAN1 动作 0 失败，连续三个检查点保持），四张 H100 只需 **0.86 分钟**（4 次运行平均，0.77–0.95），BlinkMimic 单卡需 **3.19 分钟**（5 次运行），快 **3.7 倍**。单张 H100 上 XMimic 需 **2.47 分钟**（8 次运行），比 BlinkMimic 和 InstantTrack v1.3（3.31 分钟，2 次运行）快 1.3 倍。各方法最终回报基本相同。
+- **选择时注意：** BlinkMimic `d264658` 与 InstantTrack v1.3 未经修改，在同一集群上运行。时间不含启动和编译。XMimic 在计时开始前完成编译（有缓存时约 20 秒，首次 2–3 分钟），基线在训练循环内的编译时间已根据其日志扣除。四张卡合计的 GPU 时间略多于 BlinkMimic（3.4 对 3.2 GPU·分钟），多卡模式采集时用的策略落后一轮迭代，想象时用的世界模型落后一到两轮。训练时每个环境使用 256 行约束（BlinkMimic 为 500），评测仍用 500。结果为 40 条训练动作上的仿真结果，没有真机结果。MIT 许可。 [核查版本](https://github.com/nico-bohlinger/xmimic/blob/54860e100251fa80143627565568d5e6b0ff2c2b/README.md)。
+
+<a href="https://github.com/nico-bohlinger/xmimic/blob/54860e100251fa80143627565568d5e6b0ff2c2b/README.md"><img src="https://raw.githubusercontent.com/nico-bohlinger/xmimic/54860e100251fa80143627565568d5e6b0ff2c2b/figures/xmimic.gif" width="480" alt="仿真 · 在四张 H100 上训练 54 秒后的 XMimic 策略跳一段 LAFAN1 舞蹈，旁边是达到 BlinkMimic 目标的用时"></a><br><sub>上游仿真演示 · 四张 H100 训练 54 秒后的策略（首个发布版本中一次四卡运行达标时的检查点），跳一段 LAFAN1 舞蹈，在 MuJoCo 中回放 · 左侧为报告的用时</sub>
 
 <br>
 
@@ -522,6 +563,22 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 <br>
 
+<a name="terrain-grounded-imagination"></a>
+
+<a name="-terrain-grounded-imagination"></a>
+
+### ⭐ Terrain-Grounded Imagination [![GitHub stars](https://img.shields.io/github/stars/leggedrobotics/terrain-grounded-imagination.svg?style=social)](https://github.com/leggedrobotics/terrain-grounded-imagination/stargazers)
+
+[仓库](https://github.com/leggedrobotics/terrain-grounded-imagination) · [训练](https://github.com/leggedrobotics/terrain-grounded-imagination/blob/8d71d8fa6734088b8ba4f3c846b09aa909e29816/README.md#training) · [结果](https://github.com/leggedrobotics/terrain-grounded-imagination/blob/8d71d8fa6734088b8ba4f3c846b09aa909e29816/README.md#results)
+
+- **作者：Matthias Heyrman。** 方法扩展：在 Isaac Lab 3 中实现 G1 在楼梯、沟壑和梅花桩上的感知式行走，把 SuperMimic 的训练方式用于 Watch Your Step 的落脚点门控感知。世界模型只学习机器人自身动力学；地形、奖励和感知通过可微查询从仿真器高度图读取。
+- **上游报告：** 在单张 RTX 4090 上训练 **4 万次迭代、5.4 小时**后，可在仿真中稳定走过稀疏和崎岖地形。
+- **选择时注意：** 任务是速度指令行走，不是动作跟踪。已在真机上测试，README 中有一段真机视频。提供 MuJoCo sim2sim 脚本和 ONNX 导出。MIT 许可。 [核查版本](https://github.com/leggedrobotics/terrain-grounded-imagination/blob/8d71d8fa6734088b8ba4f3c846b09aa909e29816/README.md)。
+
+<a href="https://github.com/leggedrobotics/terrain-grounded-imagination/blob/8d71d8fa6734088b8ba4f3c846b09aa909e29816/media/course.gif"><img src="https://raw.githubusercontent.com/leggedrobotics/terrain-grounded-imagination/8d71d8fa6734088b8ba4f3c846b09aa909e29816/media/course.gif" width="480" alt="仿真 · G1 走过倾斜石板、楼梯和梅花桩"></a><br><sub>仿真 · G1 走过倾斜石板、楼梯和梅花桩</sub>
+
+<br>
+
 <a name="supermimic-parkour"></a>
 
 ### SuperMimic Parkour [![GitHub stars](https://img.shields.io/github/stars/yhx1203/supermimic_parkour.svg?style=social)](https://github.com/yhx1203/supermimic_parkour/stargazers)
@@ -533,6 +590,22 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 - **选择时注意：** PHP 动作包未随仓库分发，需要另行提供。这是上游单项演示与训练耗时报告，不是与 PPO 或 SuperMimic 的独立基准比较。 [核查版本](https://github.com/yhx1203/supermimic_parkour/blob/f398519453a25b3f10722626b7356266d8b7f875/README.md)。
 
 <a href="https://github.com/yhx1203/supermimic_parkour/blob/f398519453a25b3f10722626b7356266d8b7f875/doc/%E5%BD%95%E5%B1%8F%202026%E5%B9%B410%E6%9C%8826%E6%97%A5%2016%E6%97%B641%E5%88%8626%E7%A7%92.gif"><img src="https://raw.githubusercontent.com/yhx1203/supermimic_parkour/f398519453a25b3f10722626b7356266d8b7f875/doc/%E5%BD%95%E5%B1%8F%202026%E5%B9%B410%E6%9C%8826%E6%97%A5%2016%E6%97%B641%E5%88%8626%E7%A7%92.gif" width="720" alt="仿真 · G1 跨越 130 cm 跑酷障碍"></a><br><sub>仿真 · 五项技能 PHP 跑酷策略，11.5 秒上游演示</sub>
+
+<br>
+
+<a name="xsoma"></a>
+
+<a name="-xsoma"></a>
+
+### ⭐ XSoma [![GitHub stars](https://img.shields.io/github/stars/nico-bohlinger/xsoma.svg?style=social)](https://github.com/nico-bohlinger/xsoma/stargazers)
+
+[仓库](https://github.com/nico-bohlinger/xsoma) · [安装](https://github.com/nico-bohlinger/xsoma/blob/835410a2646c224addd536b3fb857ca84260ff7a/README.md#how-to-run) · [结果](https://github.com/nico-bohlinger/xsoma/blob/835410a2646c224addd536b3fb857ca84260ff7a/README.md#results) · [论文](https://nico-bohlinger.github.io/papers/2026_xmimic_xsoma.pdf)
+
+- **作者：Nico Bohlinger、Jan Peters（TU Darmstadt）。** 把 XMimic 的 JAX 训练用于行走，学习 Holosoma（Amazon FAR）的 G1 崎岖地形速度跟踪任务。Holosoma 的奖励、终止条件、指令、随机化、推扰和地形都用 JAX 重写，并与 Holosoma 自身的环境对照测试。世界模型只预测机器人自身的动力学。想象步用 Holosoma 原有的奖励和终止条件打分，并像 Terrain-Grounded Imagination 一样读取脚下的精确地形高度，想象时域为一秒，不使用 critic。多卡时一张卡采集数据并训练世界模型，其余每张卡各算一个策略梯度，所有卡依次应用这些梯度。
+- **上游报告：** 在 H100 上，达到 Holosoma 为 FastSAC 设定的跟踪门槛（线速度跟踪 ≥ 0.95、偏航角速度跟踪 ≥ 0.8，连续三个检查点保持，用 2048 个机器人和确定性动作评测），四张 H100 用 **0.77 分钟**（8 次运行均如此），单卡 **2.50 分钟**（5 次运行），而 Holosoma 的 FastSAC 单卡需 **9.44 分钟**（8 次运行），分别快 **12.3 倍**和 **3.8 倍**，环境步数为 500 万对 4000 万。Holosoma 的 PPO 在 60 分钟内未达到门槛（4 次运行）。训练 15 分钟后，单卡 XSoma 的速度误差为 0.33 m/s，FastSAC 为 0.49 m/s，两者摔倒的回合都不到 1%。
+- **选择时注意：** 任务是速度指令行走，不是动作跟踪，策略使用 Holosoma 的盲走观测。两个基线未经修改，运行在 Holosoma 的 MuJoCo Warp 后端和 Holosoma 为该后端推荐的半尺寸地形上，而不是其默认的 Isaac Sim。XSoma 的仿真器为每块地形单独建一个高度场，因为 MuJoCo Warp 与单个大高度场的碰撞在远离中心处会失效。时间不含启动和编译。仅有仿真结果，没有真机结果。MIT 许可，源自 Holosoma 的部分为 Apache-2.0。 [核查版本](https://github.com/nico-bohlinger/xsoma/blob/835410a2646c224addd536b3fb857ca84260ff7a/README.md)。
+
+<a href="https://github.com/nico-bohlinger/xsoma/blob/835410a2646c224addd536b3fb857ca84260ff7a/README.md"><img src="https://raw.githubusercontent.com/nico-bohlinger/xsoma/835410a2646c224addd536b3fb857ca84260ff7a/figures/xsoma.gif" width="480" alt="仿真 · 在四张 H100 上训练 46 秒后的 XSoma 策略走过起伏地面和浅坑，旁边是达到 Holosoma 跟踪门槛的用时"></a><br><sub>上游仿真演示 · 四张 H100 训练 46 秒后的策略，按一串速度指令走过 Holosoma 的起伏地面和浅坑，在 MuJoCo 中回放 · 左侧为报告的用时</sub>
 
 <br>
 
@@ -716,6 +789,22 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 面向机器人本体、仿真器或硬件平台的移植，以及动作重定向工具。
 
+本分类的 Stars 排序于 **2026-11-16** 更新。
+
+<a name="supermimic-quadruped"></a>
+
+### SuperMimic-Quadruped [![GitHub stars](https://img.shields.io/github/stars/Houserz/supermimic-quadruped.svg?style=social)](https://github.com/Houserz/supermimic-quadruped/stargazers)
+
+[仓库](https://github.com/Houserz/supermimic-quadruped) · [快速开始](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/README.zh-CN.md#快速开始) · [结果](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/README.zh-CN.md#结果) · [摇杆规划器](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/docs/PLANNER.zh-CN.md) · [预训练模型](https://github.com/Houserz/supermimic-quadruped/releases/tag/v0.2.0)
+
+- **作者：Houserz。** 基于 CuboiLeo 复现，在 mjlab / MuJoCo Warp 中把 SuperMimic 动作跟踪移植到 12 自由度的越疆 Rover X1 四足机器人，并加入 SONIC 风格的摇杆行走：运动学规划器把键盘输入实时生成参考动作，由同一个跟踪策略执行。公开狗动捕可重定向到任何用一个 YAML 描述的 12 自由度四足。
+- **上游报告：** 一个策略跟踪动作库全部 **665 段**，**0 段失败**（train / `hard` / 留出集平均归一化回报 **0.937 / 0.854 / 0.891**；确定性策略、无噪声；5 万次迭代，单张 H200 约 4.6 小时）。规划器 + 跟踪器在随机摇杆下 125 台 × 60 秒，有无域随机化均 **0 次摔倒**；无随机化时机器人速度达到摇杆的 **0.97 / 0.99 / 0.98**（vx / vy / 偏航角速度）。
+- **选择时注意：** 结果均在仿真中取得。跟踪器和规划器权重以及 99 段额外训练片段已发布，仅限非商业研究；其余 566 段由脚本按固定版本下载公开数据源重建。 [核查版本](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/README.zh-CN.md)。
+
+<a href="https://github.com/Houserz/supermimic-quadruped"><img src="https://raw.githubusercontent.com/Houserz/supermimic-quadruped/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/assets/showcase/joystick.gif" width="480" alt="仿真 · 键盘操控 Rover X1，蓝色为机器狗旁边的规划器输出"></a> <a href="https://github.com/Houserz/supermimic-quadruped"><img src="https://raw.githubusercontent.com/Houserz/supermimic-quadruped/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/assets/showcase/zigzag.gif" width="480" alt="仿真 · Rover X1 跟踪狗动捕的之字形急转"></a><br><sub>仿真 · Rover X1：键盘摇杆 → 规划器（蓝色，画在机器狗旁边）→ 跟踪器；跟踪狗动捕的之字形急转（蓝色表示与参考动作的偏差）</sub>
+
+<br>
+
 <a name="supermimic-mujoco"></a>
 
 ### SuperMimic-MuJoCo [![GitHub stars](https://img.shields.io/github/stars/panhainan2020/SuperMimic-MuJoCo.svg?style=social)](https://github.com/panhainan2020/SuperMimic-MuJoCo/stargazers)
@@ -747,20 +836,6 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 <br>
 
-<a name="supermimic-quadruped"></a>
-
-### SuperMimic-Quadruped [![GitHub stars](https://img.shields.io/github/stars/Houserz/supermimic-quadruped.svg?style=social)](https://github.com/Houserz/supermimic-quadruped/stargazers)
-
-[仓库](https://github.com/Houserz/supermimic-quadruped) · [快速开始](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/README.zh-CN.md#快速开始) · [结果](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/README.zh-CN.md#结果) · [摇杆规划器](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/docs/PLANNER.zh-CN.md) · [预训练模型](https://github.com/Houserz/supermimic-quadruped/releases/tag/v0.2.0)
-
-- **作者：Houserz。** 基于 CuboiLeo 复现，在 mjlab / MuJoCo Warp 中把 SuperMimic 动作跟踪移植到 12 自由度的越疆 Rover X1 四足机器人，并加入 SONIC 风格的摇杆行走：运动学规划器把键盘输入实时生成参考动作，由同一个跟踪策略执行。公开狗动捕可重定向到任何用一个 YAML 描述的 12 自由度四足。
-- **上游报告：** 一个策略跟踪动作库全部 **665 段**，**0 段失败**（train / `hard` / 留出集平均归一化回报 **0.937 / 0.854 / 0.891**；确定性策略、无噪声；5 万次迭代，单张 H200 约 4.6 小时）。规划器 + 跟踪器在随机摇杆下 125 台 × 60 秒，有无域随机化均 **0 次摔倒**；无随机化时机器人速度达到摇杆的 **0.97 / 0.99 / 0.98**（vx / vy / 偏航角速度）。
-- **选择时注意：** 结果均在仿真中取得。跟踪器和规划器权重以及 99 段额外训练片段已发布，仅限非商业研究；其余 566 段由脚本按固定版本下载公开数据源重建。 [核查版本](https://github.com/Houserz/supermimic-quadruped/blob/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/README.zh-CN.md)。
-
-<a href="https://github.com/Houserz/supermimic-quadruped"><img src="https://raw.githubusercontent.com/Houserz/supermimic-quadruped/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/assets/showcase/joystick.gif" width="480" alt="仿真 · 键盘操控 Rover X1，蓝色为机器狗旁边的规划器输出"></a> <a href="https://github.com/Houserz/supermimic-quadruped"><img src="https://raw.githubusercontent.com/Houserz/supermimic-quadruped/46a81c248f4eff8eb595e63ac2d3d84d1e30e444/assets/showcase/zigzag.gif" width="480" alt="仿真 · Rover X1 跟踪狗动捕的之字形急转"></a><br><sub>仿真 · Rover X1：键盘摇杆 → 规划器（蓝色，画在机器狗旁边）→ 跟踪器；跟踪狗动捕的之字形急转（蓝色表示与参考动作的偏差）</sub>
-
-<br>
-
 <a name="supermimic-retargeted"></a>
 
 <a name="-supermimic-retargeted"></a>
@@ -774,20 +849,6 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 - **选择时注意：** 已报告策略增加了从仿真真值计算的锚点相对观测，真机需有对应的状态估计；尚未完成实机验证。 [核查版本](https://github.com/tianshuwu/supermimic-retargeted/blob/ff69a0e5305126eb5b80b323bcd815805bc3df4e/README.md)。
 
 <a href="https://github.com/tianshuwu/supermimic-retargeted/blob/ff69a0e5305126eb5b80b323bcd815805bc3df4e/media/demo.mp4"><img src="https://raw.githubusercontent.com/tianshuwu/supermimic-retargeted/ff69a0e5305126eb5b80b323bcd815805bc3df4e/media/demo-preview.gif" width="480" alt="仿真 · G1 / X2 Ultra / A3"></a><br><sub>仿真 · G1 / X2 Ultra / A3</sub>
-
-<br>
-
-<a name="supermimic-e1"></a>
-
-### SuperMimic E1 [![GitHub stars](https://img.shields.io/github/stars/wenconggan/SuperMimic_e1.svg?style=social)](https://github.com/wenconggan/SuperMimic_e1/stargazers)
-
-[仓库](https://github.com/wenconggan/SuperMimic_e1) · [安装与资源](https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/README.md#安装与资源) · [结果](https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/README.md#已测结果)
-
-- **作者：wenconggan。** 将 Isaac Lab 3 实现适配到 21 自由度 DroidUp E1，提供独立的原生 MuJoCo sim-to-sim 回放与评估。
-- **上游报告：** 164k 检查点在 Isaac Lab 中完成 **40 / 40 条训练动作**，回报 **0.8559**；另一个 168k 检查点在原生 MuJoCo 中完成 **10 / 10 个抽样的 8 秒片段**。
-- **选择时注意：** 完整动作评测与独立初始化短片段采用不同协议，两者都不代表未见动作泛化或真机迁移。 [核查版本](https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/README.md)。
-
-<a href="https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/docs/assets/e1_random10_80s.mp4"><img src="https://raw.githubusercontent.com/wenconggan/SuperMimic_e1/d5fbe8f219c438b84633130652c5e6e74beff628/docs/assets/e1_preview.gif" width="480" alt="E1 sim2sim · 原生 MuJoCo"></a><br><sub>E1 sim2sim · 原生 MuJoCo</sub>
 
 <br>
 
@@ -805,6 +866,20 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 <br>
 
+<a name="supermimic-e1"></a>
+
+### SuperMimic E1 [![GitHub stars](https://img.shields.io/github/stars/wenconggan/SuperMimic_e1.svg?style=social)](https://github.com/wenconggan/SuperMimic_e1/stargazers)
+
+[仓库](https://github.com/wenconggan/SuperMimic_e1) · [安装与资源](https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/README.md#安装与资源) · [结果](https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/README.md#已测结果)
+
+- **作者：wenconggan。** 将 Isaac Lab 3 实现适配到 21 自由度 DroidUp E1，提供独立的原生 MuJoCo sim-to-sim 回放与评估。
+- **上游报告：** 164k 检查点在 Isaac Lab 中完成 **40 / 40 条训练动作**，回报 **0.8559**；另一个 168k 检查点在原生 MuJoCo 中完成 **10 / 10 个抽样的 8 秒片段**。
+- **选择时注意：** 完整动作评测与独立初始化短片段采用不同协议，两者都不代表未见动作泛化或真机迁移。 [核查版本](https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/README.md)。
+
+<a href="https://github.com/wenconggan/SuperMimic_e1/blob/d5fbe8f219c438b84633130652c5e6e74beff628/docs/assets/e1_random10_80s.mp4"><img src="https://raw.githubusercontent.com/wenconggan/SuperMimic_e1/d5fbe8f219c438b84633130652c5e6e74beff628/docs/assets/e1_preview.gif" width="480" alt="E1 sim2sim · 原生 MuJoCo"></a><br><sub>E1 sim2sim · 原生 MuJoCo</sub>
+
+<br>
+
 <a name="supermimic-on-apple-m5"></a>
 
 ### SuperMimic on Apple M5 [![GitHub stars](https://img.shields.io/github/stars/WXyuany/supermimic-m5.svg?style=social)](https://github.com/WXyuany/supermimic-m5/stargazers)
@@ -816,6 +891,20 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 - **选择时注意：** 回报按已执行步数归一化，失败后的剩余帧不补零，actor 额外使用 9 维锚点观测；需结合完成率阅读，未测试未见动作泛化。 [核查版本](https://github.com/WXyuany/supermimic-m5/blob/42451591718e1a9a5ec601366997f47c0ad180a3/README.md)。
 
 <a href="https://github.com/WXyuany/supermimic-m5/blob/42451591718e1a9a5ec601366997f47c0ad180a3/assets/videos/walk1_subject1.mp4"><img src="https://raw.githubusercontent.com/WXyuany/supermimic-m5/42451591718e1a9a5ec601366997f47c0ad180a3/assets/images/walk-preview.gif" width="480" alt="仿真 · Apple M5 上的 G1 行走"></a><br><sub>仿真 · Apple M5 上的 G1 行走</sub>
+
+<br>
+
+<a name="bumi-imitation-learning-supermimic"></a>
+
+### Bumi Imitation Learning · SuperMimic [![GitHub stars](https://img.shields.io/github/stars/xiaohu97/Bumi-imitation-learning-supermimic.svg?style=social)](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/stargazers)
+
+[仓库](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic) · [安装](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/README.md#环境) · [结果](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/README.md#结果) · [PICO 遥操与部署](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/deploy/README.md)
+
+- **作者：xiaohu97。** 基于 supermimic_vibed，将 SuperMimic 适配到 Isaac Lab 中的 **Noetix Bumi 21 自由度机器人**，提供 SMPL-X / LAFAN1 重定向、贴地处理、训练、评估及动作跟踪演示流程。人体姿态估计由外部工具完成，不包含在本仓库中。
+- **上游报告（2026-11-16 核查）：** 在 **40 段 LAFAN1 动作上训练 40,000 次迭代**，完成 **40 / 40 条训练动作**，归一化回报 **0.816**。另一个未参与训练、包含 **9 段舞蹈的 74.6 秒视频动作示例**在 Isaac Lab 中 **0 次摔倒**，回报 **0.7915**。评估使用确定性策略、无随机化、摩擦 1、指令延迟 2 个物理步；未报告训练 GPU 型号及耗时。 [演示结果摘要](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/examples/langzi/traj_040000_summary.json)。
+- **选择时注意：** 提供 PICO 全身遥操、MuJoCo sim2sim 和 Jetson Orin 部署工具；全身控制已完成仿真与板上假 SDK 测试，尚未驱动真机电机。预训练权重未发布。该演示是单个示例，并非大规模留出测试；仍有抬脚偏低和位置漂移，且两条在 Isaac Lab 中完成的动作在 MuJoCo 中会摔倒。 [核查版本](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/README.md) · [部署状态](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/deploy/README.md)。
+
+<a href="https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/demo/langzi_bumi_sim.mp4"><img src="assets/community/bumi-simulation.gif" width="480" alt="Bumi 仿真 · 视频动作示例第 10–18 秒，仅保留机器人画面"></a><br><sub>仿真 · 74.6 秒示例中的 8 秒片段，仅保留机器人画面，原速播放；点击查看完整对比视频。</sub>
 
 <br>
 
@@ -926,7 +1015,7 @@ SuperMimic 从仿真状态转移中学习一个共享的可微世界模型，再
 
 感谢 SuperMimic 原作者和社区维护者。清单的组织和展示参考了 [Awesome Nano Banana Images](https://github.com/PicoTrex/Awesome-Nano-Banana-images) 与 [Awesome World Models](https://github.com/knightnemo/Awesome-World-Models)。
 
-本清单原创整理文字采用 [CC0 1.0](LICENSE)。第三方代码、论文、数据及媒体保留各自的权利与使用条款，包括存放在本仓库中的[原论文框架图与官方视频预览](assets/official/README.md)；这些素材不属于本清单的 CC0 授权范围。[社区媒体预览与来源](assets/community/README.md)同样保留原作者权利。
+本清单原创整理文字采用 [CC0 1.0](LICENSE)。第三方代码、论文、数据及媒体保留各自的权利与使用条款，包括存放在本仓库中的[原论文框架图、官方视频预览与 CoRL 2026 讲解视频](assets/official/README.md)；这些素材不属于本清单的 CC0 授权范围。[社区媒体预览与来源](assets/community/README.md)同样保留原作者权利。
 
 ## Star History
 
