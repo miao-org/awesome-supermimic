@@ -37,6 +37,9 @@
 ## 目录
 
 - [原始 SuperMimic](#原始-supermimic)
+- [社区项目（42）](#社区项目)
+  - 🔬 [复现、方法与训练框架（19）](#复现方法与训练框架)
+  - 👁️ [感知与地形（4）](#感知地形与四足任务)
 - [社区项目（46）](#社区项目)
   - 🔬 [复现、方法与训练框架（20）](#复现方法与训练框架)
   - 👁️ [感知与地形（6）](#感知地形与四足任务)
@@ -91,7 +94,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 **Update** 标注新版本或新结果及核查日期；历史结果保留原实验条件和来源。[本轮 41 个项目的核查记录](docs/project-review-2026-11-03.md)。
 
-**46 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
+**42 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
 
 各分类内，**所有项目统一按 GitHub Stars 降序排列**（2026-11-03 快照，本体移植分类更新至 2026-11-16；同数按仓库名排序），⭐ 表示编辑推荐，不影响排序。汇总表仍按分类组织，并在分类内遵循相同顺序。徽章动态更新，排列顺序不会自动变化。Stars 体现仓库关注度；结果与演示为上游报告。
 
@@ -103,7 +106,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <thead><tr><th align="left" width="32%">方向</th><th align="left" width="40%">项目 · Stars</th><th align="left" width="28%">技术价值 · 实验证据</th></tr></thead>
 <tbody>
 <tr>
-<td rowspan="10" valign="top"><a href="#复现方法与训练框架">🔬&nbsp;复现与训练（20）</a></td>
+<td rowspan="9" valign="top"><a href="#复现方法与训练框架">🔬&nbsp;复现与训练（19）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic_vibed">supermimic_vibed</a></strong>&nbsp;<a href="https://github.com/zita-ch/supermimic_vibed/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/zita-ch/supermimic_vibed.svg?style=social"></a><br>作者：Chong Zhang</td>
 <td valign="top"><strong>1.47 小时跑通 LAFAN1 全部 40 条动作！</strong> 单张 RTX PRO 6000 Blackwell 的 Isaac Lab G1 复现，配套完整评测与渲染；需注意关闭自碰撞、增加朝向观测。</td>
 </tr>
@@ -512,17 +515,15 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 <br>
 
-<a name="blinkmimic-2"></a>
+<a name="a100supermimic"></a>
 
-### BlinkMimic 2 [![GitHub stars](https://img.shields.io/github/stars/jyl681/blinkmimic2.svg?style=social)](https://github.com/jyl681/blinkmimic2/stargazers)
+### A100Supermimic [![GitHub stars](https://img.shields.io/github/stars/Hzzzzs/A100Supermimic.svg?style=social)](https://github.com/Hzzzzs/A100Supermimic/stargazers)
 
-[仓库](https://github.com/jyl681/blinkmimic2) · [安装](https://github.com/jyl681/blinkmimic2/blob/850de91c4c26ed1337b36259391d2a4f21c89198/README.md#setup) · [结果](https://github.com/jyl681/blinkmimic2/blob/850de91c4c26ed1337b36259391d2a4f21c89198/README.md#results) · [权重（v1.0.0）](https://github.com/jyl681/blinkmimic2/releases/tag/v1.0.0)
+[仓库](https://github.com/Hzzzzs/A100Supermimic) · [安装](https://github.com/Hzzzzs/A100Supermimic/blob/bb546fb0aad28003f7cfd8dbafdc160e7d2f59ff/README_zh-CN.md) · [实验结果](https://github.com/Hzzzzs/A100Supermimic/blob/bb546fb0aad28003f7cfd8dbafdc160e7d2f59ff/experiments/a100_40gb_seed0/summary.json)
 
-- **作者：Jiayu Li。** 基于 BlinkMimic，在 mjlab 上实现 G1 跟踪，把 SuperMimic 的世界模型训练扩展到完整的 BONES-SEED。出发点：以往训练练的是 10 秒小段，评测却要从第一帧播到结尾，误差积累会让机器人走到从没练过的状态。为此加入**考试**（一部分机器人像评测一样把整段动作从头播到尾，想象轨迹从考试走到的状态出发）、**补练**（从考试摔倒前 1 秒重新开始练），以及**免费加考**（在学到的世界模型里播放动作，不占用仿真器）。
-- **上游报告：** 一个策略跟踪 BONES-SEED 全部 **129,491** 段动作（单张 RTX 4090，3 个种子平均）：训练 **15.5 分钟**，只有 **17** 段失败（99.987% 跟到结尾），跟踪分数 **0.946**。同样时间下，去掉这些改动约 55 段失败。
-- **选择时注意：** 时间从程序启动算起，含编译；评估在仿真中、针对训练动作，没有真机结果。公开三个种子的权重和逐段结果（CC BY-NC 4.0）。 [核查版本](https://github.com/jyl681/blinkmimic2/blob/850de91c4c26ed1337b36259391d2a4f21c89198/README.md)。
-
-<a href="https://github.com/jyl681/blinkmimic2/blob/850de91c4c26ed1337b36259391d2a4f21c89198/README.md"><img src="https://raw.githubusercontent.com/jyl681/blinkmimic2/850de91c4c26ed1337b36259391d2a4f21c89198/docs/media/hero.gif" width="480" alt="仿真 · 同一个 BlinkMimic 2 策略完成后空翻、街舞、跳高和摔倒再起身"></a><br><sub>上游仿真演示 · 种子 1 的策略，单张 RTX 4090 训练 15.6 分钟；后空翻、街舞、跳高、摔倒再起身，均从第一帧开始；半透明蓝色为参考动作</sub>
+- **作者：Hzzzzs。** 基于 RealMimic 的非官方 SuperMimic G1 工程实现，使用 mjlab / MuJoCo Warp，提供单张 A100 40 GB 的安装、训练、warm resume 和评测说明。
+- **项目报告（2026-11-10 核查）：** 单 seed 在一张 A100 40 GB 上训练 129,491 条过滤后 BONES-SEED 动作、86,000 轮，耗时 **12 小时 59 分 51 秒**（不含评测）。训练库评测 **6 / 129,491 提前终止**、平均归一化回报 **0.9544**；外部 LAFAN1 分别为 **13 / 40** 和 **0.6768**。
+- **选择时注意：** 评测采用 solver 32/40、`njmax=500`，与训练设置不同，不声称等同论文协议；仅一个训练种子，跨来源相似动作尚未排除。权重尚未公开。 [核查版本](https://github.com/Hzzzzs/A100Supermimic/blob/bb546fb0aad28003f7cfd8dbafdc160e7d2f59ff/README_zh-CN.md)。
 
 <br>
 
