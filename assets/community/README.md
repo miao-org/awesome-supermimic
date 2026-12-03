@@ -1,5 +1,18 @@
 # Community media credits
 
+## December 2026 project previews
+
+- **MetaCircle AI / Bangzhe Huang.** The [original policy comparison](https://github.com/MetaCircleAI/supermimic-speedrun/blob/3a4d1e1ed6bd68962f2797ac9f6c67d93beb1a87/img/tracking.jpg) accompanies the [authors’ architecture study](https://metacircleai.github.io/better-world-models/). Both rows show the same reference clip. The speedrun results come from a separate full-library evaluation.
+- **Motphys/Uni-SuperMimic.** [Original figure or animation](https://github.com/Motphys/Uni-SuperMimic/blob/18ac412290b6e5e9cb599187fa740c2229ccf1cf/docs/assets/graph8k_curves.png) · [Experiment](https://github.com/Motphys/Uni-SuperMimic/blob/18ac412290b6e5e9cb599187fa740c2229ccf1cf/README.md#results).
+- **leggedrobotics/terrain-grounded-imagination.** [Original figure or animation](https://github.com/leggedrobotics/terrain-grounded-imagination/blob/ac75a3233f4fcdffb9d677be9d7284fb801a7619/media/g1_3d_lowbar.gif) · [Experiment](https://github.com/leggedrobotics/terrain-grounded-imagination/blob/ac75a3233f4fcdffb9d677be9d7284fb801a7619/README.md#3d-tgi-with-unitree-g1).
+- **kaibohex/muscle-supermimic.** [Original figure or animation](https://github.com/kaibohex/muscle-supermimic/blob/d629c12fa18fafaa53cce051408e44c922f56bd7/docs/assets/teaser.gif) · [Experiment](https://muscle-supermimic.beanpow.top/demo/).
+- **zita-ch/supermimic_vibed.** [Original figure or animation](https://github.com/zita-ch/supermimic_vibed/blob/2a26b2f8c4d616e16361a616fe659c7d4acdf317/results/supermimic_lafan1_highlight.gif) · [Experiment](https://github.com/zita-ch/supermimic_vibed/blob/2a26b2f8c4d616e16361a616fe659c7d4acdf317/README.md).
+- **Huy-Quang-Dao/instantTrack.** [Original figure or animation](https://github.com/Huy-Quang-Dao/instantTrack/blob/5aab1bca1b31f2b8ba43cab6707210d665a96092/media/equal_time_3min.gif) · [Experiment](https://github.com/Huy-Quang-Dao/instantTrack/blob/5aab1bca1b31f2b8ba43cab6707210d665a96092/README.md).
+- **HorizonRobotics/HoloMotion.** [Original figure or animation](https://github.com/HorizonRobotics/HoloMotion/blob/ecbbf2d3cc1ceac9776416778658489907a73565/assets/media/holomotion-2-framework.png) · [Experiment](https://horizonrobotics.github.io/robot_lab/holomotion_2/).
+- **Breezewrf/supermimic_mjlab.** [Original figure or animation](https://github.com/Breezewrf/supermimic_mjlab/blob/9e65cb0a7db44e95e17ad02daf19de94cdc4d740/src/assets/motions/examples/C5_-_walk_to_run_stageii.gif) · [Experiment](https://github.com/Breezewrf/supermimic_mjlab/blob/9e65cb0a7db44e95e17ad02daf19de94cdc4d740/README.md#bones-seed-checkpoint-and-evaluation).
+
+The READMEs embed these files from the cited upstream revisions. Each preview links to the authors’ experiment.
+
 ## Bumi simulation preview — 2026-11-16
 
 - **Source / author:** [xiaohu97, `demo/langzi_bumi_sim.mp4`](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/demo/langzi_bumi_sim.mp4), revision `5b26bc910ef76fdb9422433b9ea6d63fbee08323`.
