@@ -1,5 +1,13 @@
 # Community media credits
 
+## December 14, 2026 previews
+
+- **Nico Bohlinger and Jan Peters.** The original [XMimic v2 GIF](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/figures/xmimic.gif) and [XSoma v2 GIF](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/figures/xsoma.gif) show MuJoCo replays after 8 s and 1.6 s of four-GPU training, respectively. Both animations are embedded unchanged at 480 px. See the authors’ [XMimic terms](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#license) for LAFAN1-derived media (CC BY-NC-ND 4.0) and [XSoma notices](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/THIRD_PARTY_NOTICES.md).
+- **Huy Quang Dao and Le Chuong Nguyen.** The [real G1 poster](https://github.com/Huy-Quang-Dao/instantTrack/blob/6bfd2c00039d875746334710597e193bd8b5a34d/real/media/real4.jpg) links to the [original 32 s dance video](https://huy-quang-dao.github.io/instantTrack/real/#lead). The authors [exclude motion-derived videos from the code license](https://github.com/Huy-Quang-Dao/instantTrack/blob/fcc9bd8bd97f9689a081d246e8ab1f427a2a2fe1/README.md#attribution-and-licenses). The catalog embeds the unmodified upstream poster and leaves the footage on their site.
+- **Motphys.** [Training time and tracking score](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/docs/assets/time_comparison.png) is the authors’ unmodified chart. The first two bars show 4,000-iteration Joint Attention runs. Its purple bar predates the December CFG07 result.
+
+These upstream images retain their original terms and are excluded from the catalog’s CC0 dedication.
+
 ## December 2026 project previews
 
 - **MetaCircle AI / Bangzhe Huang.** The [original policy comparison](https://github.com/MetaCircleAI/supermimic-speedrun/blob/3a4d1e1ed6bd68962f2797ac9f6c67d93beb1a87/img/tracking.jpg) accompanies the [authors’ architecture study](https://metacircleai.github.io/better-world-models/). Both rows show the same reference clip. The speedrun results come from a separate full-library evaluation.
