@@ -37,13 +37,13 @@ Start with the original work below, then choose an implementation by framework a
 ## Contents
 
 - [Original SuperMimic](#original-supermimic)
-- [Training time, hardware and results](docs/project-review-2026-12-14.md)
-- [Community projects (46)](#community-projects)
-  - 🔬 [Reproductions, methods & frameworks (21)](#reproductions-methods-and-training-frameworks)
-  - 👁️ [Perception & terrain (6)](#perception-terrain-and-quadrupeds)
+- [Training time, hardware and results](docs/project-review-2026-12-23.md)
+- [Community projects (50)](#community-projects)
+  - 🔬 [Reproductions, methods & frameworks (22)](#reproductions-methods-and-training-frameworks)
+  - 👁️ [Perception & terrain (8)](#perception-terrain-and-quadrupeds)
   - 🦾 [Manipulation & hands (5)](#manipulation-and-dexterous-hands)
   - 💪 [Muscles & interaction (2)](#muscle-interaction-and-diagnostics)
-  - 🤖 [Robot ports (8)](#robot-porting-and-retargeting)
+  - 🤖 [Robot ports (9)](#robot-porting-and-retargeting)
   - 🚀 [Real robots (2)](#real-robot-deployment-and-sim2real)
   - 💡 [Learning examples (2)](#inspired-experiments)
 - [Related methods and baselines](#related-methods-and-baselines)
@@ -78,7 +78,7 @@ SONIC trained for **7 days on 128 NVIDIA L40 GPUs** (about **21,000 GPU-hours**)
 
 On the same **129,514 training motions**, the SONIC checkpoint failed **179**, while SuperMimic failed **25** after **3 hours on one H100** and **0** after **9.8 hours on two H100s**. [Official motion coverage results](https://supermimic.github.io/#failures).
 
-**Official code · released November 10, reviewed December 14, 2026.** The Apache-2.0 release supports G1 tracking with generalized or maximal coordinates. Since November, the dynamics MLP and imagined-rollout actor have used BF16. The imagined reward now uses the environment’s weights and error scales. The `rep_state` actor also reads the previous action, adding 29 inputs. **Older `rep_state` actor checkpoints no longer load** with this change. The results above come from the paper. [Setup and tasks](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/README.md#usage) · [Reward code](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/src/supermimic/utils/tracking_reward.py) · [Checkpoint compatibility](https://github.com/HybridRobotics/supermimic/commit/278681ec185fe031a30c63b17cd6ca0eb9102f1b)
+**Official code · released November 10, reviewed December 23, 2026.** The Apache-2.0 release supports G1 tracking with generalized or maximal coordinates. Since November, the dynamics MLP and imagined-rollout actor have used BF16, the imagined reward reads the environment’s weights and error scales, and `rep_state` reads the previous 29-DoF action. On December 16, `StateRepresentation.compute_goal` unified motion-goal construction (`[joints, anchor_pos, anchor_ori]`) relative to a goal origin for the critic, both actors and the exporter; **older checkpoints for both `rep_state` and `proprio` actors no longer load** (`goal 640 → 670`). The results above come from the paper. [Setup and tasks](https://github.com/HybridRobotics/supermimic/blob/d6544542d7fccca325658216f9fc786d1cb52931/README.md#usage) · [Reward code](https://github.com/HybridRobotics/supermimic/blob/d6544542d7fccca325658216f9fc786d1cb52931/src/supermimic/utils/tracking_reward.py) · [Goal layout & checkpoint change](https://github.com/HybridRobotics/supermimic/commit/d6544542d7fccca325658216f9fc786d1cb52931)
 
 <p align="center">
   <a href="assets/official/supermimic-official-talk-2026.mp4">
@@ -90,15 +90,16 @@ On the same **129,514 training motions**, the SONIC checkpoint failed **179**, w
 
 ## Community projects
 
-**[Compare training time, hardware, datasets and results](docs/project-review-2026-12-14.md) · December 14, 2026**
+**[Compare training time, hardware, datasets and results](docs/project-review-2026-12-23.md) · December 23, 2026**
 
-- **Motion tracking.** [XMimic v2](#xmimic) hits its 40-clip LAFAN1 target in **8.4 s** on four H100s after compilation. [XSoma v2](#xsoma) measures a different task, following velocity commands over rough ground.
-- **Full-library evaluation.** [SuperMimic Speedrun](#supermimic-speedrun) cut single-H100 training from **16.08 to 9.72 min** on 129,487 BONES-SEED clips. Failures rose from 590 to 657. [UniSuperMimic](#unisupermimic) reports two checkpoints of the same Joint Attention run.
-- **Real G1.** [InstantTrack](#instanttrack) shows seven segments from one policy trained for **15 min** on 48 retargeted clips.
+- **Perceptive parkour & real G1.** [SuperVisualMimic](#supervisualmimic) adds single-stage depth-based G1 parkour across 16 obstacle types (**6.9 h** on one RTX PRO 6000 Blackwell; 162.9 / 163.9 / 154.9 of 185 held-out clips across three seeds), a browser simulator and real Unitree G1 hardware clips.
+- **Sub-6 s tracking & sub-second locomotion.** [XMimic v4](#xmimic) reaches its 40-clip LAFAN1 target in **5.9 s** on four H100s (**17.3 s** on one) after compilation. On rough-terrain velocity tracking, [XSoma v4](#xsoma) reaches Holosoma’s bar in **0.99 s** on four H100s (**1.75 s** on one) after warm-up, or **1.89 s** on the unprimed clock.
+- **Manipulation & new ports.** [supermimic_manipulation](#supermimic-for-robot-manipulation) overhauled `main` into a 12-task KUKA iiwa 7 + Robotiq 2F-85 suite. Newly added ports include [Quadruped Lab](#quadruped-supermimic) (Go2 rough terrain), [supermimic-pytorch](#supermimic-pytorch) (multi-robot PyTorch package) and [MacMimic](#macmimic) (40/40 LAFAN1 on Apple M5 Max).
+- **Licensing & pending runs.** [UniSuperMimic](#unisupermimic) relicensed `main` to MITNC-1.0 (with an open mjwarp SuperVisualMimic port in PR #104), and [SuperMimic Speedrun](#supermimic-speedrun) PR #5 updated its A100 candidates down to 4.202 min pending H100 certification.
 
-**46 projects in 7 categories, grouped by purpose.** Each project appears once; overlapping capabilities are described in its entry. The guide retains complementary starting points; ⭐ marks documented experiments, tools or learning examples.
+**50 projects in 7 categories, grouped by purpose.** Each project appears once; overlapping capabilities are described in its entry. The guide retains complementary starting points; ⭐ marks documented experiments, tools or learning examples.
 
-Within each category, projects and featured entries follow descending repository Stars as of December 14, 2026. Ties use the owner/repository name. Badges update live. Measurements and demos are credited to the upstream teams.
+Within each category, projects and featured entries follow descending repository Stars as of December 23, 2026. Ties use the owner/repository name. Badges update live. Measurements and demos are credited to the upstream teams.
 
 <a name="featured-projects"></a>
 
@@ -108,7 +109,7 @@ Within each category, projects and featured entries follow descending repository
 <thead><tr><th align="left" width="32%">Explore</th><th align="left" width="40%">Project · Stars</th><th align="left" width="28%">Why it matters · evidence</th></tr></thead>
 <tbody>
 <tr>
-<td rowspan="11" valign="top"><a href="#reproductions-methods-and-training-frameworks">🔬&nbsp;Reproduction&nbsp;&amp;&nbsp;training&nbsp;(21)</a></td>
+<td rowspan="11" valign="top"><a href="#reproductions-methods-and-training-frameworks">🔬&nbsp;Reproduction&nbsp;&amp;&nbsp;training&nbsp;(22)</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic_vibed">supermimic_vibed</a></strong>&nbsp;<a href="https://github.com/zita-ch/supermimic_vibed/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/zita-ch/supermimic_vibed.svg?style=social"></a><br>By Chong Zhang</td>
 <td valign="top"><strong>All 40 LAFAN1 clips in 0.95 h of training.</strong> G1 v2 scored 0.842 on one RTX PRO 6000 Blackwell. Including evaluation took 1.05 h.</td>
 </tr>
@@ -134,7 +135,7 @@ Within each category, projects and featured entries follow descending repository
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#xmimic">XMimic</a></strong>&nbsp;<a href="https://github.com/nico-bohlinger/xmimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/nico-bohlinger/xmimic.svg?style=social"></a><br>By Nico Bohlinger and Jan Peters</td>
-<td valign="top"><strong>XMimic v2 reaches the LAFAN1 target in 8.4 s.</strong> Four H100 SXMs versus 26.4 s on one. Eight runs each, compilation excluded, 0/40 failures and return ≥0.82 for three checkpoints.</td>
+<td valign="top"><strong>XMimic v4 reaches the LAFAN1 target in 5.9 s.</strong> Four H100 SXMs versus 17.3 s on one. Eight runs each, compilation excluded, 0/40 failures and return ≥0.82 for three checkpoints.</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#morphmimic">MorphMimic</a></strong>&nbsp;<a href="https://github.com/lzyang2000/morphmimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lzyang2000/morphmimic.svg?style=social"></a><br>By Lizhi Yang et al.</td>
@@ -153,7 +154,7 @@ Within each category, projects and featured entries follow descending repository
 <td valign="top"><strong>4 h 18 min on one RTX 6000 Ada.</strong> G1 completed 128,728 of 128,961 filtered BONES-SEED clips, with 0.9212 return. Full evaluation took another 1 h 45 min.</td>
 </tr>
 <tr>
-<td rowspan="4" valign="top"><a href="#perception-terrain-and-quadrupeds">👁️&nbsp;Perception&nbsp;&amp;&nbsp;terrain&nbsp;(6)</a></td>
+<td rowspan="5" valign="top"><a href="#perception-terrain-and-quadrupeds">👁️&nbsp;Perception&nbsp;&amp;&nbsp;terrain&nbsp;(8)</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#instinctmj--supermimic">InstinctMJ</a></strong>&nbsp;<a href="https://github.com/project-instinct/InstinctMJ/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/project-instinct/InstinctMJ.svg?style=social"></a><br>By Project Instinct</td>
 <td valign="top"><strong>Depth-based G1 tracking on terrain.</strong> The branch now uses mjlab 1.6.1. The earlier Render run reached 94.9% on ten motions in ~2.7 h on one RTX 3090.</td>
 </tr>
@@ -162,12 +163,16 @@ Within each category, projects and featured entries follow descending repository
 <td valign="top"><strong>G1 learns to traverse 3D terrain in 12.1 h on one RTX 5080.</strong> The policy succeeded in 99.7% of 2,048 no-push simulation episodes. The authors also show the 2.5D policy on real stairs.</td>
 </tr>
 <tr>
+<td valign="top" nowrap="nowrap"><strong><a href="#supervisualmimic">SuperVisualMimic</a></strong>&nbsp;<a href="https://github.com/SuperVisualMimic/SuperVisualMimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/SuperVisualMimic/SuperVisualMimic.svg?style=social"></a><br>By Yilang Liu, Haoxiang You, Xihang Yu, Eric Yang Yu et al.</td>
+<td valign="top"><strong>Single-stage depth parkour in 6.9 h (Parkour16) or 1.6 h (PHP5).</strong> One RTX PRO 6000 Blackwell; 162.9 / 163.9 / 154.9 of 185 held-out obstacle clips across three seeds, plus browser and real G1 demos.</td>
+</tr>
+<tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#go2-supermimic">Go2-SuperMimic</a></strong>&nbsp;<a href="https://github.com/Zhengtianjin/go2-supermimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Zhengtianjin/go2-supermimic.svg?style=social"></a><br>By Zhengtianjin</td>
 <td valign="top"><strong>SuperMimic goes quadruped: chase, dodge, navigate terrain.</strong> Three released Go2 actors span flat ground, obstacles and terrain, with evaluation/recording tools; simulation only.</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#xsoma">XSoma</a></strong>&nbsp;<a href="https://github.com/nico-bohlinger/xsoma/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/nico-bohlinger/xsoma.svg?style=social"></a><br>By Nico Bohlinger and Jan Peters</td>
-<td valign="top"><strong>XSoma v2 tracks velocity commands on rough ground.</strong> After warm-up the G1 reaches the two Holosoma targets in 1.24 s on four H100 SXMs or 2.66 s on one.</td>
+<td valign="top"><strong>XSoma v4 hits Holosoma’s rough-terrain bar in 0.99 s.</strong> Four H100 SXMs versus 1.75 s on one after warm-up (1.89 s on the strict unprimed 4-GPU clock); eight runs each, zero subsequent dips.</td>
 </tr>
 <tr>
 <td rowspan="4" valign="top"><a href="#manipulation-and-dexterous-hands">🦾&nbsp;Manipulation&nbsp;&amp;&nbsp;hands&nbsp;(5)</a></td>
@@ -176,7 +181,7 @@ Within each category, projects and featured entries follow descending repository
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-for-robot-manipulation">supermimic_manipulation</a></strong>&nbsp;<a href="https://github.com/emoPointer/supermimic_manipulation/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/emoPointer/supermimic_manipulation.svg?style=social"></a><br>By Zhiqiang Zhou (emoPointer)</td>
-<td valign="top"><strong>Five ARX5 tasks on main.</strong> Nut insertion and drawer closing score 95.0% and 90.2% across staged starts. The separate KUKA branch adds scripted tasks and a box policy training example.</td>
+<td valign="top"><strong>12 KUKA iiwa 7 + Robotiq 2F-85 manipulation tasks on main.</strong> Combines SuperMimic with OmniReset expert curricula and native FP64 impedance evaluation; aggregate 12-task rates are unreported, while earlier 5-task ARX5 scores stay in history.</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#in-hand-rotation-mjlab">In-Hand Rotation mjlab</a></strong>&nbsp;<a href="https://github.com/Msornerrrr/in-hand-rotation-mjlab/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Msornerrrr/in-hand-rotation-mjlab.svg?style=social"></a><br>By Msornerrrr</td>
@@ -192,7 +197,7 @@ Within each category, projects and featured entries follow descending repository
 <td valign="top"><strong>6.3 min to 0.83 held-out return on one RTX 5090.</strong> MS-Human-700 trains on 972 KIT clips and is evaluated on 108 others (three seeds, warm caches).</td>
 </tr>
 <tr>
-<td rowspan="1" valign="top"><a href="#robot-porting-and-retargeting">🤖&nbsp;Robot&nbsp;ports&nbsp;(8)</a></td>
+<td rowspan="1" valign="top"><a href="#robot-porting-and-retargeting">🤖&nbsp;Robot&nbsp;ports&nbsp;(9)</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-retargeted">SuperMimic Retargeted</a></strong>&nbsp;<a href="https://github.com/tianshuwu/supermimic-retargeted/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tianshuwu/supermimic-retargeted.svg?style=social"></a><br>By tianshuwu</td>
 <td valign="top"><strong>One retargeting pipeline for G1, X2 and A3.</strong> Training used two RTX 6000D GPUs per body. On 198 validation clips, the selected policies failed 1, 0 and 1 respectively. X2 was evaluated before a wrist correction.</td>
 </tr>
@@ -310,9 +315,10 @@ Original-method reproductions, training acceleration, algorithm variants, shared
 
 ### ⭐ UniSuperMimic [![GitHub stars](https://img.shields.io/github/stars/Motphys/Uni-SuperMimic.svg?style=social)](https://github.com/Motphys/Uni-SuperMimic/stargazers)
 
-[Repository](https://github.com/Motphys/Uni-SuperMimic) · [Packages](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/CHANGELOG.md) · [Training](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/README.md#train-joint-attention-on-bones-seed) · [Full results](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/README.md#results)
+[Repository](https://github.com/Motphys/Uni-SuperMimic) · [Packages](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/CHANGELOG.md) · [Training](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/README.md#train-joint-attention-on-bones-seed) · [Full results](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/README.md#results) · [License](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/LICENSE)
 
-- **Motphys · Update 0.2.0 · 2026-12-14.** The reusable `unisupermimic` learner and the `unisupermimic-g1` application ship separately. Version 0.2.0 republishes the 0.1.5 code. The G1 application supports MetaCircle AI’s Joint Attention policy.
+- **Motphys · Update · 2026-12-23.** On December 21, `main` relicensed from Apache-2.0 to [MITNC-1.0](https://github.com/Motphys/Uni-SuperMimic/commit/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79) (“MIT + NO CLAUDE License”). Open [PR #104](https://github.com/Motphys/Uni-SuperMimic/pull/104) is also porting SuperVisualMimic to UniLab / mjwarp (unmerged). The Joint Attention measurements below remain from 0.2.0 (`868707b`).
+- **Update 0.2.0 · 2026-12-14.** The reusable `unisupermimic` learner and the `unisupermimic-g1` application ship separately. Version 0.2.0 republishes the 0.1.5 code. The G1 application supports MetaCircle AI’s Joint Attention policy.
 - **One RTX 5090, seed 0, 129,487 BONES-SEED training clips.** Joint Attention reached **0.9350** with 237 failures at 4,000 iterations (**8.90 min**) and **0.9455** with 180 failures at 8,000 (**17.46 min**). Timing includes in-loop compilation with a warm cache. Full-library evaluation ran separately from frame zero.
 - On one RTX 4090 at 8,000 iterations with the same seed, Joint Attention took 20.12 min versus 16.96 min for the MLP. Return rose from 0.9300 to 0.9453 and failures fell from 235 to 177. The authors also report CPU simulation with an AMD MI300X learner in the results table.
 
@@ -353,7 +359,7 @@ Original-method reproductions, training acceleration, algorithm variants, shared
 
 - **MetaCircle AI · Update CFG07 · 2026-12-14.** @guoshaoyang-pku split the Joint policy’s 29 action outputs into two heads of 14 and 15. With Muon and a revised schedule, the G1 run took **9.72 min** on **one H100 80 GB** for 1,325 iterations. The clock ran from the first replay prefill step to checkpoint write, with a warm compiler cache.
 - The final checkpoint scored **0.93827** on all **129,487 BONES-SEED training clips**, above the 0.9363 target. **657 clips failed**, up from 590 in the 16.08 min run. Training used seed 1. Evaluation used seed 0 and took another **18.77 min**. Two maintainer evaluations scored 0.938256 and 0.938265. Training time comes from the submitted log.
-- **Pending review.** [PR #5](https://github.com/MetaCircleAI/supermimic-speedrun/pull/5) reports [a separate A100 40 GB run](https://github.com/MetaCircleAI/supermimic-speedrun/blob/c7d3d6818abbaeafe65a3fd8293cfd204e517198/results/a100_muon_rsi_w22e_w19f/README.md) of 5.579 min, 0.937436 return and 354 failures on the full library with 8,192 evaluation environments. H100 verification is still pending.
+- **Pending review · updated 2026-12-23.** [PR #5](https://github.com/MetaCircleAI/supermimic-speedrun/pull/5) now lists [three A100 40 GB candidates](https://github.com/MetaCircleAI/supermimic-speedrun/blob/1c5f55360b3f7829be659c2e5f50e555675e6f18/results/a100_muon_rsi_w22e_w19f/README.md) awaiting 1× H100 certification on all 129,487 clips (`seed=1`, `eval_seed=0`): `w131a` (**4.202 min**, 0.936427 return, 276 failures), `w110a` (**4.446 min**, 0.938274 return, 337 failures) and 25k-iteration peak candidate `w119b` (605.68 min, **0.976543** return, **34** failures).
 
 <details>
 <summary>2026-12-03 · Joint + Muon · 16.08 min and earlier records</summary>
@@ -429,13 +435,25 @@ Original-method reproductions, training acceleration, algorithm variants, shared
 
 ### ⭐ XMimic [![GitHub stars](https://img.shields.io/github/stars/nico-bohlinger/xmimic.svg?style=social)](https://github.com/nico-bohlinger/xmimic/stargazers)
 
-[Repository](https://github.com/nico-bohlinger/xmimic) · [Run v2](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#how-to-run) · [Results](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#results) · [Per-run logs](https://github.com/nico-bohlinger/xmimic/tree/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/results)
+[Repository](https://github.com/nico-bohlinger/xmimic) · [Run v4](https://github.com/nico-bohlinger/xmimic/blob/a5e8e37611b29fcda4bfbac5884922ce371a489b/README.md#how-to-run) · [Results](https://github.com/nico-bohlinger/xmimic/blob/a5e8e37611b29fcda4bfbac5884922ce371a489b/README.md#results) · [Per-run logs](https://github.com/nico-bohlinger/xmimic/tree/a5e8e37611b29fcda4bfbac5884922ce371a489b/results) · [Paper (v1)](https://arxiv.org/pdf/2611.20452)
 
-- **Nico Bohlinger and Jan Peters · Update v2 · 2026-12-14.** Their JAX trainer now uses NablaEngine for simulation, ties left and right policy weights by symmetry and runs two policy learners in the four-GPU configuration. Evaluation still uses the v1 MuJoCo Warp simulator.
-- **8.4 s on four H100 SXM 80 GB GPUs, 26.4 s on one.** Each mean covers eight runs, excluding compilation. On the same node, four v1 runs averaged 61.5 s on four GPUs and 174.8 s on one.
+- **Nico Bohlinger and Jan Peters · Update v4 · 2026-12-23.** Their JAX trainer combines NablaEngine 1.0.5 simulation, an SO(3) strapdown world model, mirror-symmetric HL-Gauss critics, Polar Express NorMuon, custom CUDA XLA FFI kernels and two-tier AOT compilation caching. Evaluation still runs in the exact untouched `v1` MuJoCo Warp simulator.
+- **5.9 s on four H100 SXM 80 GB GPUs (range 5.4–7.1 s), 17.3 s on one (15.5–20.4 s).** Each mean covers eight runs, excluding compilation (warm AOT compile takes 14.0–14.6 s on four GPUs vs 82.4 s cold, and 4.1–4.4 s on one). Same-node v1 controls averaged 61.5 s (four GPUs) and 174.8 s (one); v3 was 6.4 s / 16.7 s. Longer ~2 min runs reach 0.899 (four GPUs) and 0.883 (one GPU) with 0/40 failures.
 - Every 100 iterations the evaluator replays all 40 LAFAN1 training clips from frame zero, four times each. Once three consecutive checkpoints score ≥0.82 mean normalized return with zero failures, the first checkpoint gives the time to target.
 
+<a href="https://github.com/nico-bohlinger/xmimic/blob/a5e8e37611b29fcda4bfbac5884922ce371a489b/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xmimic/a5e8e37611b29fcda4bfbac5884922ce371a489b/figures/xmimic.gif" width="480" alt="Bohlinger & Peters · Unitree G1 tracking LAFAN1 clips in MuJoCo with an XMimic v4 policy."></a><br><sub>Bohlinger & Peters · Unitree G1 tracking LAFAN1 clips in MuJoCo with an XMimic v4 policy. The 5.9 s figure averages eight 4-GPU runs.</sub>
+
+<details>
+<summary>2026-12-14 · XMimic v2 results (8.4 s / 26.4 s) and demo</summary>
+
+[Repository](https://github.com/nico-bohlinger/xmimic) · [Run v2](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#how-to-run) · [Results](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#results) · [Per-run logs](https://github.com/nico-bohlinger/xmimic/tree/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/results)
+
+- **Nico Bohlinger and Jan Peters · Update v2 · 2026-12-14.** Their JAX trainer switched to NablaEngine for simulation, tied left and right policy weights by symmetry and ran two policy learners in the four-GPU configuration. Evaluation still used the v1 MuJoCo Warp simulator.
+- **8.4 s on four H100 SXM 80 GB GPUs, 26.4 s on one.** Each mean covers eight runs, excluding compilation. On the same node, four v1 runs averaged 61.5 s on four GPUs and 174.8 s on one.
+
 <a href="https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xmimic/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/figures/xmimic.gif" width="480" alt="Bohlinger & Peters · Watch the G1 turn in MuJoCo with the 8 s policy. The 8.4 s figure averages eight runs."></a><br><sub>Bohlinger & Peters · Watch the G1 turn in MuJoCo with the 8 s policy. The 8.4 s figure averages eight runs.</sub>
+
+</details>
 
 <details>
 <summary>2026-12-03 · XMimic v1 results and demo</summary>
@@ -597,6 +615,20 @@ Original-method reproductions, training acceleration, algorithm variants, shared
 
 <br>
 
+<a name="supermimic-pytorch"></a>
+
+### supermimic-pytorch [![GitHub stars](https://img.shields.io/github/stars/lucidrains/supermimic-pytorch.svg?style=social)](https://github.com/lucidrains/supermimic-pytorch/stargazers)
+
+[Repository](https://github.com/lucidrains/supermimic-pytorch) · [Experiments](https://github.com/lucidrains/supermimic-pytorch/blob/f3698d91c72b4faea17fb996f7538ef519715d26/README.md#experiments) · [Tests](https://github.com/lucidrains/supermimic-pytorch/tree/f3698d91c72b4faea17fb996f7538ef519715d26/tests)
+
+- **By Phil Wang (lucidrains) · Added 2026-12-23.** An unofficial, `pip`-installable PyTorch implementation of `WorldModel`, `WorldModelTrainer` and the `SuperMimic` imagined-rollout BPTT loop, accompanied by training scripts across HalfCheetah, RUKA-v2 hand (plus WiLoR video-to-hand retargeting), Unitree Go2, Pollen MicroDuck (gait, rugged stereo terrain, stand-up, 360° vision dodgeball, 1v1 soccer), Asimov-1 humanoid and Wonik Allegro hand.
+- **Upstream report:** In MuJoCo simulations with anticipatory contact prediction (`--use_contact_aux`), the README reports preliminary from-scratch gaits for MicroDuck (~5 min, ~80k env steps) and Asimov-1 (within 8 min, 100% survival, +4.01 m over 8 s), MicroDuck stereo rugged terrain (82–88% unseen survival vs 97% with ground-truth LiDAR), and Allegro cube rotation with PPO + PCGrad(WM-BPTT) (+3.87 mean revs vs +1.20 for pure PPO in 1.4M steps).
+- **Useful context:** GPU model, seed counts and formal G1 LAFAN1/BONES-SEED benchmarks are not reported; results are author-run simulation experiments across custom tasks rather than paper reproductions. MIT license. [Source snapshot](https://github.com/lucidrains/supermimic-pytorch/blob/f3698d91c72b4faea17fb996f7538ef519715d26/README.md).
+
+<a href="https://github.com/lucidrains/supermimic-pytorch/blob/f3698d91c72b4faea17fb996f7538ef519715d26/assets/asimov/asimov_gait.mp4"><img src="https://raw.githubusercontent.com/lucidrains/supermimic-pytorch/f3698d91c72b4faea17fb996f7538ef519715d26/assets/asimov/asimov_gait.webp" width="480" alt="Simulation · Asimov-1 humanoid gait trained from scratch with SuperMimic WM-BPTT and anticipatory contact prediction"></a><br><sub>Simulation · Asimov-1 humanoid gait trained from scratch with SuperMimic WM-BPTT and anticipatory contact prediction; click for MP4</sub>
+
+<br>
+
 <a name="supermimic_vibe"></a>
 
 ### supermimic_vibe [![GitHub stars](https://img.shields.io/github/stars/dhmbb2/supermimic_vibe.svg?style=social)](https://github.com/dhmbb2/supermimic_vibe/stargazers)
@@ -725,6 +757,22 @@ Vision, height-scan, terrain and quadruped task adaptations.
 
 <br>
 
+<a name="supervisualmimic"></a>
+
+<a name="-supervisualmimic"></a>
+
+### ⭐ SuperVisualMimic [![GitHub stars](https://img.shields.io/github/stars/SuperVisualMimic/SuperVisualMimic.svg?style=social)](https://github.com/SuperVisualMimic/SuperVisualMimic/stargazers)
+
+[Repository](https://github.com/SuperVisualMimic/SuperVisualMimic) · [Paper](https://arxiv.org/abs/2612.23596) · [Project](https://supervisualmimic.github.io/) · [Browser demo](https://supervisualmimic.github.io/#demo) · [Baselines & results](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/baselines/README.md) · [Data](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/docs/DATA.md) · [Real G1 clips](https://supervisualmimic.github.io/#hardware)
+
+- **By Yilang Liu, Haoxiang You, Xihang Yu, Eric Yang Yu et al. · Added 2026-12-23.** Extends official SuperMimic (`HybridRobotics/supermimic`) to single-stage depth-based perceptive humanoid control for the Unitree G1: one policy uses onboard depth and direction commands to choose skills across gaps, vaults, climbs and rolls without a separate teacher–student distillation stage.
+- **Upstream report:** On one NVIDIA RTX PRO 6000 Blackwell (96 GB, 4,096 environments, three runs), training reaches checkpoint 90,000 in **6.9 h** on **Parkour16** (16 obstacle types; 1,322 train / 296 held-out clips; 7.6 h total in the baseline comparison) and checkpoint 20,000 in **1.6 h** on **PHP5** (5 PHP skill bundles; 266 train / 30 held-out clips). On 185 held-out obstacle clips over unseen terrain (averaged over clock & commander across the last four checkpoints), `svm train` completes **162.9 / 163.9 / 154.9** across three seeds, versus `126.8 / 126.1 / 133.5` for two-stage `tracker + distill-ppo` (4.1 + 8.2 h) and `≤ 0.5` for `wm-ppo` and `ppo`.
+- **Useful context:** Includes a browser simulator and four qualitative real Unitree G1 hardware demonstrations (50.8 cm dash vault, 40 cm gap jump, 38.1 cm box step, 50.8 cm box climb) using onboard depth and proprioception; no aggregate real-robot success rate is published yet, trained weights are not distributed (train from scratch via `svm train`), and hardware deployment code is listed as upcoming. Apache-2.0 license. [Source snapshot](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/README.md).
+
+<a href="https://supervisualmimic.github.io/#vision"><img src="https://raw.githubusercontent.com/SuperVisualMimic/SuperVisualMimic/cf889b3f23abd894812b4dd0877268d08aa7a052/docs/media/parkour.gif" width="480" alt="SuperVisualMimic · Simulated Unitree G1 jumping two gaps, climbing a 1.34 m wall and rolling to its feet using onboard depth rays"></a><br><sub>SuperVisualMimic · Simulated Unitree G1 jumping gaps, climbing a 1.34 m wall and rolling to its feet from onboard depth (blue rays). Click for the project vision & hardware videos.</sub>
+
+<br>
+
 <a name="go2-supermimic"></a>
 
 <a name="-go2-supermimic"></a>
@@ -747,13 +795,25 @@ Vision, height-scan, terrain and quadruped task adaptations.
 
 ### ⭐ XSoma [![GitHub stars](https://img.shields.io/github/stars/nico-bohlinger/xsoma.svg?style=social)](https://github.com/nico-bohlinger/xsoma/stargazers)
 
+[Repository](https://github.com/nico-bohlinger/xsoma) · [Run v4](https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/README.md#how-to-run) · [Results](https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/README.md#results) · [Clocks and logs](https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/results/README.md) · [Paper (v1)](https://arxiv.org/pdf/2611.20452)
+
+- **Nico Bohlinger and Jan Peters · Update v4 · 2026-12-23.** G1 follows Holosoma velocity commands on rough terrain. Training uses NablaEngine 1.0.5 with a mirror-tied world model, NorMuon, fused CUDA kernels and two-tier AOT caching, plus opt-in `fullret*` and `sim2real*` presets. Evaluation remains in the untouched MuJoCo Warp evaluator (2,048 robots × 20 s deterministic episodes, terrain scale 0.5).
+- **0.99 s on four H100 SXM 80 GB GPUs (0.71–1.08 s), 1.75 s on one (1.32–2.17 s).** Each mean covers eight runs, reaching linear/yaw tracking rewards ≥0.95 / ≥0.8 for three consecutive checkpoints with zero subsequent dips (matched same-node v1 controls: 40.79 s / 126.82 s; Holosoma FastSAC: 566.4 s).
+- The primed clock excludes startup, compilation, cuBLAS warm-up and 20 initial iterations (`wall_s` from launch averaged **20.84 s** across the [eight four-GPU logs](https://github.com/nico-bohlinger/xsoma/tree/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/results/xsoma_v4_4gpu) and **15.17 s** on one GPU; warm AOT startup is 2.9–3.0 s on four GPUs and 2.6 s on one). Under the strict unprimed clock (`best4r`, four runs), time to target is **1.89 s** (1.88–1.89 s).
+
+<a href="https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xsoma/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/figures/xsoma.gif" width="480" alt="Bohlinger & Peters · Unitree G1 walking over Holosoma rough ground and pits in MuJoCo with an XSoma v4 policy."></a><br><sub>Bohlinger & Peters · Unitree G1 walking over Holosoma rough ground and pits in MuJoCo with an XSoma v4 policy. The 0.99 s average measures primed 4-GPU time to target across eight runs.</sub>
+
+<details>
+<summary>2026-12-14 · XSoma v2 results (1.24 s / 2.66 s) and demo</summary>
+
 [Repository](https://github.com/nico-bohlinger/xsoma) · [Run v2](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/README.md#how-to-run) · [Results](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/README.md#results) · [Clocks and logs](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/results/README.md)
 
-- **Nico Bohlinger and Jan Peters · Update v2 · 2026-12-14.** G1 follows Holosoma velocity commands on rough terrain. Training uses NablaEngine. MuJoCo Warp evaluates 2,048 robots for 20 s each on half-scale terrain.
-- **1.24 s on four H100 SXM 80 GB GPUs, 2.66 s on one.** Each mean covers four runs. Linear and yaw tracking rewards must reach 0.95 and 0.8 for three consecutive checkpoints. Timing uses the first of the three. Both scores stayed above target through the remaining 15–30 s of each short run.
-- The default clock excludes startup, compilation, cuBLAS warm-up and 20 initial iterations. The same four-GPU checkpoints averaged **27.0 s from launch**, calculated from `wall_s` in the [four evaluation logs](https://github.com/nico-bohlinger/xsoma/tree/f05c91249b1ea7e78cc7684254465701449941df/results/xsoma_v2_4gpu). Including the first runtime calls but still excluding compilation gave **2.86 s** on one GPU.
+- **Nico Bohlinger and Jan Peters · Update v2 · 2026-12-14.** Trained with NablaEngine and evaluated in MuJoCo Warp (2,048 robots × 20 s on half-scale terrain).
+- **1.24 s on four H100 SXM 80 GB GPUs, 2.66 s on one** (four runs each, primed clock; `wall_s` from launch averaged 27.0 s on four GPUs; strict one-GPU clock excluding compilation was 2.86 s).
 
 <a href="https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xsoma/f05c91249b1ea7e78cc7684254465701449941df/figures/xsoma.gif" width="480" alt="Bohlinger & Peters · Watch the G1 step across uneven ground in MuJoCo after 1.6 s of training. The 1.24 s average measures time to target."></a><br><sub>Bohlinger & Peters · Watch the G1 step across uneven ground in MuJoCo after 1.6 s of training. The 1.24 s average measures time to target.</sub>
+
+</details>
 
 <details>
 <summary>2026-12-03 · XSoma v1 results and demo</summary>
@@ -781,6 +841,18 @@ Vision, height-scan, terrain and quadruped task adaptations.
 - **Useful context:** The PHP motion bundles are not distributed with the repository and must be supplied separately. This is one upstream demonstration and training-time claim, not an independent benchmark against PPO or SuperMimic. [Source snapshot](https://github.com/yhx1203/supermimic_parkour/blob/f398519453a25b3f10722626b7356266d8b7f875/README.md).
 
 <a href="https://github.com/yhx1203/supermimic_parkour/blob/f398519453a25b3f10722626b7356266d8b7f875/doc/%E5%BD%95%E5%B1%8F%202026%E5%B9%B410%E6%9C%8826%E6%97%A5%2016%E6%97%B641%E5%88%8626%E7%A7%92.gif"><img src="https://raw.githubusercontent.com/yhx1203/supermimic_parkour/f398519453a25b3f10722626b7356266d8b7f875/doc/%E5%BD%95%E5%B1%8F%202026%E5%B9%B410%E6%9C%8826%E6%97%A5%2016%E6%97%B641%E5%88%8626%E7%A7%92.gif" width="720" alt="Simulation · G1 clearing a 130 cm parkour obstacle"></a><br><sub>Simulation · five-skill PHP parkour policy; 11.5-second upstream demo</sub>
+
+<br>
+
+<a name="quadruped-supermimic"></a>
+
+### Quadruped Lab · SuperMimic [![GitHub stars](https://img.shields.io/github/stars/kkmjj0721/quadruped_supermimic.svg?style=social)](https://github.com/kkmjj0721/quadruped_supermimic/stargazers)
+
+[Repository](https://github.com/kkmjj0721/quadruped_supermimic) · [Setup](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/docs/setup.md) · [Timing log](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/model/2026-12-09_00-28-07_149407/timing_summary.json) · [Released checkpoint](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/model/2026-12-09_00-28-07_149407/model_10000.pt)
+
+- **By kkmjj0721 · Added 2026-12-23.** Applies SuperMimic’s differentiable world model with a mixture-of-experts history policy to Unitree Go2 blind velocity tracking on flat and rough terrain in mjlab, with TorchScript/ONNX export and MuJoCo/Viser playback.
+- **Upstream report:** On `Unitree-Go2-SuperMimic-Rough` (10,000 iterations, 4,096 environments, seed 0, 102.4M real transitions excluding prefill on one RTX 4090), the README table reports **25 min 52.7 s** total entry time (including init, prefill, compilation and CUDA Graph capture), with final 500-iteration training-window metrics of terrain level **3.43 / 5**, linear velocity RMSE **0.354 m/s**, yaw RMSE **0.248 rad/s** and **0.51%** episode failure rate (36 failures vs 7,015 timeouts).
+- **Useful context:** Reported metrics come from training windows with exploration noise, domain randomization and terrain curriculum rather than a separate deterministic evaluation, and the currently bundled checkpoint directory (`2026-12-09`, `1,580.6 s` entry time) is one day newer than the Dec 8 run cited in the README table. No visual demo media or hardware test is included. MIT license. [Source snapshot](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/README.md).
 
 <br>
 
@@ -830,27 +902,30 @@ Arm, hand and object-interaction tasks, with dexterous manipulation grouped here
 
 ### ⭐ SuperMimic for Robot Manipulation [![GitHub stars](https://img.shields.io/github/stars/emoPointer/supermimic_manipulation.svg?style=social)](https://github.com/emoPointer/supermimic_manipulation/stargazers)
 
-[Repository](https://github.com/emoPointer/supermimic_manipulation) · [Install](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#install) · [Results](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#results) · [Square / Drawer](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#square-and-drawer)
+[Repository](https://github.com/emoPointer/supermimic_manipulation) · [Approach](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.md#approach) · [Limitations](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.md#limitations) · [Quick start](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.md#quick-start) · [Task geometry](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/kuka_tasks.md)
 
-- **By Zhiqiang Zhou (emoPointer).** Five state-based ARX5 manipulation tasks in mjlab / MuJoCo Warp, with SuperMimic, a PPO baseline and staged reset banks.
-- **Update · 2026-12-14** The [`kuka` branch](https://github.com/emoPointer/supermimic_manipulation/tree/kuka) adds [15 scripted CLab tasks and a box policy example](https://github.com/emoPointer/supermimic_manipulation/blob/d77735af08aa58019830e5473af770a6615c6ec1/README.md#kuka-branch) for an iiwa 7 with a Robotiq 2F-85. The 15 tasks use scripted experts. The policy scores below cover ARX5 on `main`.
-- **Update (checked 2026-11-03):** Adds Square nut insertion and Drawer placement-and-closing. Selected checkpoints train for **16k / 10.5 h and 4k / 3.4 h**, respectively, on one shared A100 80 GB; overall held-out reset-bank success is **95.0% / 90.2%**, with 64 episodes per category across 5 / 7 categories. The original Lemon, BoxInBin and MugHang results remain below. [Evaluation source](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#results).
-- **Useful context:** Overall scores mix full-task and intermediate starts; category-0 full-task success is **95% / 81%**. Second training seeds reach **93.8% / 75.9%**, with checkpoint instability on Drawer. The two new checkpoints and reset banks are not released; collection, training and evaluation commands are available. GPU sharing affects the reported times.
+- **By Zhiqiang Zhou (emoPointer) · Update · 2026-12-23.** Overhauled `main` around a **12-task KUKA iiwa 7 + Robotiq 2F-85** state-based manipulation suite (`box_in_bin`, `banana`, `knob_turn`, `shelf_place`, `door_open`, `tee_place`, `hook_pull`, `square`, `mug_hang`, `gear_mesh`, `drawer`, `cup_stack`) in mjlab / MuJoCo Warp, replacing the earlier 5-task ARX5 suite.
+- **Method & evaluation setup:** Pairs OmniReset-style scripted expert reset curricula with a compact physical-state MLP world model (4.5–4.8M params), differentiable forward kinematics, 16-step imagination with analytic rewards and geometric release proxies, hybrid Muon+Adam updates, and unmodified native FP64 joint-impedance evaluation.
+- **Useful context:** The `main` README publishes 12 deterministic three-episode `full_task` rollout clips from the fixed home pose (2× speed, 0 hard stops) and documents five structural limitations (per-task imagination engineering, 16-step horizon on 900+ step multi-object tasks, critic bootstrap inflation, multi-category reset gradient interference, and privileged state / scripted experts), without an aggregate 12-task success table or released KUKA checkpoints. The earlier ARX5 success rates belong to the superseded 5-task suite below. MIT license. [Source snapshot](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.md).
 
-<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif" width="480" alt="Upstream simulation · Square; held-out objects/targets from the home pose, first two episodes"></a><br><sub>Upstream simulation · Square; held-out objects/targets from the home pose, first two episodes</sub>
-
-<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif" width="480" alt="Upstream simulation · Drawer; same home-pose protocol, first two episodes, 2x speed"></a><br><sub>Upstream simulation · Drawer; same home-pose protocol, first two episodes, 2x speed</sub>
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/gear_mesh.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/gear_mesh.gif" width="100%" alt="Simulation · KUKA iiwa 7 gear_mesh task, three full-task episodes at 2x speed"></a><br><sub><code>gear_mesh</code> · 3 full-task episodes, 2× speed</sub></td>
+    <td width="50%" align="center"><a href="https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/cup_stack.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/cup_stack.gif" width="100%" alt="Simulation · KUKA iiwa 7 cup_stack task, three full-task episodes at 2x speed"></a><br><sub><code>cup_stack</code> · 3 full-task episodes, 2× speed</sub></td>
+  </tr>
+</table>
 
 <details>
-<summary>Earlier results · before the 2026-11-03 update: Lemon / BoxInBin / MugHang, released weights and demo</summary>
+<summary>2026-12-14 &amp; earlier · Superseded 5-task ARX5 suite (Square, Drawer, Lemon, BoxInBin, MugHang)</summary>
 
-[Repository](https://github.com/emoPointer/supermimic_manipulation) · [Setup](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md#install) · [Results](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md#results)
+[Repository](https://github.com/emoPointer/supermimic_manipulation/tree/eda7da480c6d92a68cc41c9628b7efdae08cae23) · [Results](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#results) · [Square / Drawer](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#square-and-drawer)
 
-- **By Zhiqiang Zhou (emoPointer).** Adapts SuperMimic to state-based manipulation with a simulated ARX5 arm in mjlab / MuJoCo Warp across the Lemon, BoxInBin and MugHang tasks.
-- **Upstream report:** Held-out reset banks with 256 complete episodes per task at 4,000 iterations reach **100.0%** Lemon, **94.9%** BoxInBin and **96.9%** MugHang success; the runs take **1.8 / 1.9 / 2.8 hours on one A100 80 GB** while sharing the GPU.
-- **Useful context:** OmniReset-style reset categories shorten the effective horizon, and contact-based success tests use differentiable geometric surrogates during imagination. The policy observes low-dimensional state only; released checkpoints and reset banks are on Hugging Face. [Source snapshot](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md).
+- **ARX5 five-task results (one shared A100 80 GB):** At 4,000 iterations, Lemon, BoxInBin and MugHang reached **100.0% / 94.9% / 96.9%** held-out success in **1.8 / 1.9 / 2.8 h** (256 complete episodes per task). Square nut insertion (**16k / 10.5 h**) and Drawer (**4k / 3.4 h**) reached **95.0% / 90.2%** overall across reset categories (**95% / 81%** category-0 full-task; second seeds **93.8% / 75.9%** with checkpoint instability on Drawer).
+- Lemon, BoxInBin and MugHang checkpoints and reset banks were released on Hugging Face at the older ARX5 revision; Square and Drawer weights were not released. [Earlier ARX5 snapshot](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md).
 
-<a href="https://github.com/emoPointer/supermimic_manipulation"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/810e5768c50117d2fec75f20f9e643a11cd0882b/docs/media/lemon.gif" width="480" alt="Simulation · ARX5 Lemon task with two held-out resets"></a><br><sub>Simulation · ARX5 Lemon task · two held-out resets</sub>
+<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif" width="480" alt="Upstream simulation · ARX5 Square; held-out objects/targets from the home pose, first two episodes"></a><br><sub>Historical ARX5 simulation · Square; held-out objects/targets from the home pose, first two episodes</sub>
+
+<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif" width="480" alt="Upstream simulation · ARX5 Drawer; same home-pose protocol, first two episodes, 2x speed"></a><br><sub>Historical ARX5 simulation · Drawer; same home-pose protocol, first two episodes, 2× speed</sub>
 
 </details>
 
@@ -966,8 +1041,6 @@ Muscle-actuated bodies, physical interaction and contact-focused diagnostics.
 
 Robot-, simulator- and hardware-specific ports, together with motion-retargeting tools.
 
-Stars order in this category refreshed on **2026-11-16**.
-
 <a name="supermimic-quadruped"></a>
 
 ### SuperMimic-Quadruped [![GitHub stars](https://img.shields.io/github/stars/Houserz/supermimic-quadruped.svg?style=social)](https://github.com/Houserz/supermimic-quadruped/stargazers)
@@ -1010,6 +1083,20 @@ Stars order in this category refreshed on **2026-11-16**.
 <a href="https://github.com/panhainan2020/SuperMimic-MuJoCo/blob/db045afa9c52458f213e2c66037387e9c109a03a/README.md"><img src="assets/community/mujoco-evaluation.png" width="720" alt="Report screenshot · LAFAN training motions and unseen 100STYLE clips"></a><br><sub>Report screenshot · LAFAN training motions and unseen 100STYLE clips</sub>
 
 [Full video gallery](https://supermimic-mujoco-results.zippyaspen7.chatgpt.site)
+
+<br>
+
+<a name="macmimic"></a>
+
+### MacMimic [![GitHub stars](https://img.shields.io/github/stars/yusenthebot/macmimic.svg?style=social)](https://github.com/yusenthebot/macmimic/stargazers)
+
+[Repository](https://github.com/yusenthebot/macmimic) · [Reproduce](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/REPRODUCE.md) · [Evaluation JSON](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/results/full_evaluation.json) · [Convergence JSON](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/results/convergence.json)
+
+- **By yusenthebot · Added 2026-12-23.** Native Apple Silicon Unitree G1 motion-tracking port pairing an 8-thread C++ `mujoco.rollout` simulator (up to 2,048 worlds) with `torch.compile` Inductor Metal/MPS kernels for a scaled-down structured world model (512×3), 32-step imagination, Muon, mirror augmentation and policy EMA.
+- **Upstream report:** On one **Apple M5 Max (64 GB)**, the staged single-seed recipe completes **40 / 40 LAFAN1 clips** at three consecutive checkpoints (10,250 / 10,500 / 10,750) with **0.832 zero-padded normalized return** (frame-zero deterministic evaluation, no resets/noise/randomization). Cumulative training time is **97.59 min** along the selected branch and **152.81 min** across all main training trials.
+- **Useful context:** Simulation only on the 40 training clips (single seed; not a 129,514-clip BONES-SEED reproduction or hardware test). Original code uses MITNC-1.0 while upstream portions retain MIT; checkpoints and datasets are not bundled. [Source snapshot](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/README.md).
+
+<a href="https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/README.md"><img src="https://raw.githubusercontent.com/yusenthebot/macmimic/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/figures/supermimic-figure.png" width="720" alt="MacMimic · CPU MuJoCo rollout and Apple Metal/MPS training runtime diagram"></a><br><sub>MacMimic · CPU MuJoCo rollout and Apple Metal/MPS runtime diagram</sub>
 
 <br>
 

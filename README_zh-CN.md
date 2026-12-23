@@ -37,13 +37,13 @@
 ## 目录
 
 - [原始 SuperMimic](#原始-supermimic)
-- [训练时间、设备与效果对照](docs/project-review-2026-12-14.zh-CN.md)
-- [社区项目（46）](#社区项目)
-  - 🔬 [复现、方法与训练框架（21）](#复现方法与训练框架)
-  - 👁️ [感知与地形（6）](#感知地形与四足任务)
+- [训练时间、设备与效果对照](docs/project-review-2026-12-23.zh-CN.md)
+- [社区项目（50）](#社区项目)
+  - 🔬 [复现、方法与训练框架（22）](#复现方法与训练框架)
+  - 👁️ [感知与地形（8）](#感知地形与四足任务)
   - 🦾 [操作与灵巧手（5）](#操作与灵巧手)
   - 💪 [肌肉与交互（2）](#肌肉驱动交互与诊断)
-  - 🤖 [本体移植（8）](#机器人移植与重定向)
+  - 🤖 [本体移植（9）](#机器人移植与重定向)
   - 🚀 [真机部署（2）](#真机部署与-sim2real)
   - 💡 [直观学习（2）](#方法借鉴与探索)
 - [相关方法与基线](#相关方法与基线)
@@ -78,7 +78,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 在同一批 **129,514 条训练动作**上，SONIC checkpoint 失败 **179 条**，SuperMimic **单张 H100 训练 3 小时**后失败 **25 条**，**两张 H100 训练 9.8 小时**后失败 **0 条**。[官方动作覆盖结果](https://supermimic.github.io/#failures)。
 
-**官方代码 · 2026-11-10 开源，2026-12-14 核查。** Apache-2.0 版本支持 G1 广义坐标和最大坐标两种跟踪任务。11 月起，动力学 MLP 和想象轨迹中的策略网络使用 BF16。想象轨迹中的奖励现在直接读取环境配置的权重和误差尺度。`rep_state` 策略多读入上一步的 29 维动作，**旧版 `rep_state` 策略权重无法直接加载**。上方的算力和动作覆盖数字来自论文实验。[安装与任务](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/README.md#usage) · [奖励实现](https://github.com/HybridRobotics/supermimic/blob/278681ec185fe031a30c63b17cd6ca0eb9102f1b/src/supermimic/utils/tracking_reward.py) · [权重兼容性](https://github.com/HybridRobotics/supermimic/commit/278681ec185fe031a30c63b17cd6ca0eb9102f1b)
+**官方代码 · 2026-11-10 开源，2026-12-23 核查。** Apache-2.0 版本支持 G1 广义坐标和最大坐标两种跟踪任务。11 月起，动力学 MLP 和想象轨迹中的策略网络改用 BF16，想象奖励直接读取环境配置的权重与误差尺度，`rep_state` 策略多读入上一步 29 维动作。12 月 16 日起，`StateRepresentation.compute_goal` 统一按目标原点构建 `[joints, anchor_pos, anchor_ori]` 并直接用于 critic、两种策略及导出模型；**旧版 `rep_state` 和 `proprio` 两种策略权重均无法直接加载**（`goal 640 → 670`）。上方的算力和动作覆盖数字来自论文实验。[安装与任务](https://github.com/HybridRobotics/supermimic/blob/d6544542d7fccca325658216f9fc786d1cb52931/README.md#usage) · [奖励实现](https://github.com/HybridRobotics/supermimic/blob/d6544542d7fccca325658216f9fc786d1cb52931/src/supermimic/utils/tracking_reward.py) · [目标布局与权重兼容性](https://github.com/HybridRobotics/supermimic/commit/d6544542d7fccca325658216f9fc786d1cb52931)
 
 <p align="center">
   <a href="assets/official/supermimic-official-talk-2026.mp4">
@@ -90,15 +90,16 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 ## 社区项目
 
-**[查看训练时间、设备、数据集与效果对照](docs/project-review-2026-12-14.zh-CN.md) · 2026-12-14**
+**[查看训练时间、设备、数据集与效果对照](docs/project-review-2026-12-23.zh-CN.md) · 2026-12-23**
 
-- **动作跟踪。** [XMimic v2](#xmimic) 用 4 张 H100，编译后平均 **8.4 秒**达到 40 条 LAFAN1 动作的跟踪目标。[XSoma v2](#xsoma) 测的是另一项任务，让 G1 在起伏地面跟随速度指令。
-- **全库评测。** 在 129,487 条 BONES-SEED 动作上，[SuperMimic Speedrun](#supermimic-speedrun) 单张 H100 训练从 **16.08 分钟缩短到 9.72 分钟**，失败从 590 条增至 657 条。[UniSuperMimic](#unisupermimic) 则给出了同一次 Joint Attention 训练在两个时间点的结果。
-- **G1 真机。** [InstantTrack](#instanttrack) 用 48 条重定向动作训练 **15 分钟**，展示同一策略在真机上完成的 7 个片段。
+- **感知跑酷与 G1 真机。** 新增 [SuperVisualMimic](#supervisualmimic)，单阶段从零训练基于深度的 G1 跑酷策略：覆盖 16 类障碍仅需 **6.9 小时**（单张 RTX PRO 6000 Blackwell，3 种子在 185 条留出障碍动作上分别完成 162.9 / 163.9 / 154.9 条），附浏览器交互仿真与 G1 真机演示。
+- **6 秒内跟踪与 1 秒内行走。** [XMimic v4](#xmimic) 用 4 张 H100 编译后平均 **5.9 秒**（单卡 **17.3 秒**）达到 40 条 LAFAN1 目标；起伏地面速度跟踪方面，[XSoma v4](#xsoma) 预热后 4 卡平均 **0.99 秒**（单卡 **1.75 秒**）达到 Holosoma 门槛，不预热严格计时为 **1.89 秒**。
+- **操作重构与新增移植。** [supermimic_manipulation](#supermimic-for-robot-manipulation) 将 `main` 重构为 12 项 KUKA iiwa 7 + Robotiq 2F-85 任务；新收录 [Quadruped Lab](#quadruped-supermimic)（Go2 粗糙地形）、[supermimic-pytorch](#supermimic-pytorch)（多机器人 PyTorch 库）与 [MacMimic](#macmimic)（Apple M5 Max 完成 40/40 LAFAN1）。
+- **许可变更与待复核提交。** [UniSuperMimic](#unisupermimic) 将 `main` 许可改为 MITNC-1.0（另在 PR #104 进行 mjwarp 版 SuperVisualMimic 复现）；[SuperMimic Speedrun](#supermimic-speedrun) PR #5 更新三组 A100 候选，最快 4.202 分钟，尚待 H100 复核。
 
-**46 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
+**50 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
 
-各分类的条目和精选表均按 2026-12-14 的仓库 Stars 降序排列，同数按仓库全名排序。徽章实时更新，实验数据和演示来自项目作者。
+各分类的条目和精选表均按 2026-12-23 的仓库 Stars 降序排列，同数按仓库全名排序。徽章实时更新，实验数据和演示来自项目作者。
 
 <a name="精选项目"></a>
 
@@ -108,7 +109,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <thead><tr><th align="left" width="32%">方向</th><th align="left" width="40%">项目 · Stars</th><th align="left" width="28%">技术价值 · 实验证据</th></tr></thead>
 <tbody>
 <tr>
-<td rowspan="11" valign="top"><a href="#复现方法与训练框架">🔬&nbsp;复现与训练（21）</a></td>
+<td rowspan="11" valign="top"><a href="#复现方法与训练框架">🔬&nbsp;复现与训练（22）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic_vibed">supermimic_vibed</a></strong>&nbsp;<a href="https://github.com/zita-ch/supermimic_vibed/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/zita-ch/supermimic_vibed.svg?style=social"></a><br>作者：Chong Zhang</td>
 <td valign="top"><strong>训练 0.95 小时，完成全部 40 条 LAFAN1 动作。</strong> G1 v2 在一张 RTX PRO 6000 Blackwell 上回报 0.842，含评测共 1.05 小时。</td>
 </tr>
@@ -134,7 +135,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#xmimic">XMimic</a></strong>&nbsp;<a href="https://github.com/nico-bohlinger/xmimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/nico-bohlinger/xmimic.svg?style=social"></a><br>作者：Nico Bohlinger、Jan Peters</td>
-<td valign="top"><strong>XMimic v2 四卡 8.4 秒，单卡 26.4 秒。</strong> H100 SXM 各跑 8 次，不含编译。连续 3 个检查点跟完 40 条 LAFAN1 动作且回报 ≥0.82。</td>
+<td valign="top"><strong>XMimic v4 四卡 5.9 秒，单卡 17.3 秒。</strong> H100 SXM 各跑 8 次，不含编译。连续 3 个检查点跟完 40 条 LAFAN1 动作且回报 ≥0.82。</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#morphmimic">MorphMimic</a></strong>&nbsp;<a href="https://github.com/lzyang2000/morphmimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lzyang2000/morphmimic.svg?style=social"></a><br>作者：Lizhi Yang 等</td>
@@ -153,7 +154,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <td valign="top"><strong>一张 RTX 6000 Ada 训练 4 小时 18 分钟。</strong> 在筛选后的 128,961 条 BONES-SEED 动作中完成 128,728 条，回报 0.9212。全量评测另用 1 小时 45 分钟。</td>
 </tr>
 <tr>
-<td rowspan="4" valign="top"><a href="#感知地形与四足任务">👁️&nbsp;感知与地形（6）</a></td>
+<td rowspan="5" valign="top"><a href="#感知地形与四足任务">👁️&nbsp;感知与地形（8）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#instinctmj--supermimic">InstinctMJ</a></strong>&nbsp;<a href="https://github.com/project-instinct/InstinctMJ/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/project-instinct/InstinctMJ.svg?style=social"></a><br>团队：Project Instinct</td>
 <td valign="top"><strong>G1 通过深度感知跟踪地形动作。</strong> 分支已升级到 mjlab 1.6.1。此前 Render 方案用一张 RTX 3090 训练约 2.7 小时，在 10 条动作上成功率 94.9%。</td>
 </tr>
@@ -162,12 +163,16 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <td valign="top"><strong>单张 RTX 5080 训练 12.1 小时，G1 学会穿越三维地形。</strong> 在 2,048 次无推扰仿真中成功率为 99.7%。作者另展示了 2.5D 策略在真机上爬楼梯。</td>
 </tr>
 <tr>
+<td valign="top" nowrap="nowrap"><strong><a href="#supervisualmimic">SuperVisualMimic</a></strong>&nbsp;<a href="https://github.com/SuperVisualMimic/SuperVisualMimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/SuperVisualMimic/SuperVisualMimic.svg?style=social"></a><br>作者：Yilang Liu、Haoxiang You、Xihang Yu、Eric Yang Yu 等</td>
+<td valign="top"><strong>单阶段深度跑酷，6.9 小时（Parkour16）或 1.6 小时（PHP5）。</strong> 单张 RTX PRO 6000 Blackwell；3 种子在 185 条留出障碍动作上完成 162.9 / 163.9 / 154.9 条，附网页与 G1 真机演示。</td>
+</tr>
+<tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#go2-supermimic">Go2-SuperMimic</a></strong>&nbsp;<a href="https://github.com/Zhengtianjin/go2-supermimic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Zhengtianjin/go2-supermimic.svg?style=social"></a><br>作者：Zhengtianjin</td>
 <td valign="top"><strong>SuperMimic 也能训练四足追逐与闪避！</strong> Go2 三套公开 actor 覆盖平地、障碍与地形，附评测和录制工具；目前仅仿真。</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#xsoma">XSoma</a></strong>&nbsp;<a href="https://github.com/nico-bohlinger/xsoma/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/nico-bohlinger/xsoma.svg?style=social"></a><br>作者：Nico Bohlinger、Jan Peters</td>
-<td valign="top"><strong>XSoma v2 在起伏地面跟踪速度指令。</strong> 预热后，G1 达到 Holosoma 两项指标平均用时 1.24 秒（4 张 H100 SXM）或 2.66 秒（单卡）。</td>
+<td valign="top"><strong>XSoma v4 仅 0.99 秒达到 Holosoma 起伏地形门槛。</strong> 预热后 4 张 H100 SXM 为 0.99 秒、单卡 1.75 秒（不预热严格计时 4 卡 1.89 秒），各跑 8 次且后续无回落。</td>
 </tr>
 <tr>
 <td rowspan="4" valign="top"><a href="#操作与灵巧手">🦾&nbsp;操作与灵巧手（5）</a></td>
@@ -176,7 +181,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-for-robot-manipulation">supermimic_manipulation</a></strong>&nbsp;<a href="https://github.com/emoPointer/supermimic_manipulation/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/emoPointer/supermimic_manipulation.svg?style=social"></a><br>作者：Zhiqiang Zhou（emoPointer）</td>
-<td valign="top"><strong>主分支提供 5 项 ARX5 任务。</strong> 螺母插装和关抽屉在分阶段起点的成功率为 95.0% 和 90.2%。另有 KUKA 分支，提供脚本任务和装箱策略训练示例。</td>
+<td valign="top"><strong>主分支重构为 12 项 KUKA iiwa 7 + Robotiq 2F-85 任务。</strong> 结合 OmniReset 专家重置与原生 FP64 阻抗评测；未公布 12 项汇总成功率，原 5 项 ARX5 成绩保留在历史记录中。</td>
 </tr>
 <tr>
 <td valign="top" nowrap="nowrap"><strong><a href="#in-hand-rotation-mjlab">In-Hand Rotation mjlab</a></strong>&nbsp;<a href="https://github.com/Msornerrrr/in-hand-rotation-mjlab/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Msornerrrr/in-hand-rotation-mjlab.svg?style=social"></a><br>作者：Msornerrrr</td>
@@ -192,7 +197,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <td valign="top"><strong>单张 RTX 5090 平均 6.3 分钟达到留出集回报 0.83。</strong> MS-Human-700 用 972 条 KIT 动作训练、108 条留出动作评测，三个种子，编译缓存已预热。</td>
 </tr>
 <tr>
-<td rowspan="1" valign="top"><a href="#机器人移植与重定向">🤖&nbsp;本体移植（8）</a></td>
+<td rowspan="1" valign="top"><a href="#机器人移植与重定向">🤖&nbsp;本体移植（9）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-retargeted">SuperMimic Retargeted</a></strong>&nbsp;<a href="https://github.com/tianshuwu/supermimic-retargeted/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tianshuwu/supermimic-retargeted.svg?style=social"></a><br>作者：tianshuwu</td>
 <td valign="top"><strong>同一套重定向流程支持 G1、X2、A3。</strong> 每种本体用两张 RTX 6000D 训练，按 198 条验证动作选模，分别失败 1、0、1 条。X2 的成绩来自手腕修正前的版本。</td>
 </tr>
@@ -310,9 +315,10 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 ### ⭐ UniSuperMimic [![GitHub stars](https://img.shields.io/github/stars/Motphys/Uni-SuperMimic.svg?style=social)](https://github.com/Motphys/Uni-SuperMimic/stargazers)
 
-[仓库](https://github.com/Motphys/Uni-SuperMimic) · [版本说明](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/CHANGELOG.md) · [训练入口](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/README.md#train-joint-attention-on-bones-seed) · [全库结果](https://github.com/Motphys/Uni-SuperMimic/blob/868707b9a9a529a932be5d77972ab414ccbc2a21/README.md#results)
+[仓库](https://github.com/Motphys/Uni-SuperMimic) · [版本说明](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/CHANGELOG.md) · [训练入口](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/README.md#train-joint-attention-on-bones-seed) · [全库结果](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/README.md#results) · [许可证](https://github.com/Motphys/Uni-SuperMimic/blob/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79/LICENSE)
 
-- **Motphys · 0.2.0 更新 · 2026-12-14。** 通用训练器 `unisupermimic` 和 G1 应用 `unisupermimic-g1` 已分包发布。0.2.0 沿用 0.1.5 的代码。G1 应用可选用 MetaCircle AI 的 Joint Attention 策略。
+- **Motphys · 2026-12-23 更新。** 12 月 21 日，`main` 分支从 Apache-2.0 变更为 [MITNC-1.0](https://github.com/Motphys/Uni-SuperMimic/commit/5d88ec57bbb85d3e79ac2f1fb3cbdbbd5e6f6e79)（“MIT + NO CLAUDE License”）。另有待合入的 [PR #104](https://github.com/Motphys/Uni-SuperMimic/pull/104) 正在 UniLab / mjwarp 后端复现 SuperVisualMimic。下方 Joint Attention 评测数据仍对应 0.2.0（`868707b`）。
+- **0.2.0 更新 · 2026-12-14。** 通用训练器 `unisupermimic` 和 G1 应用 `unisupermimic-g1` 已分包发布。0.2.0 沿用 0.1.5 的代码。G1 应用可选用 MetaCircle AI 的 Joint Attention 策略。
 - **单张 RTX 5090，种子 0，129,487 条 BONES-SEED 训练动作。** 同一次训练跑到 4,000 轮（**8.90 分钟**），回报 **0.9350**、失败 237 条。跑到 8,000 轮（**17.46 分钟**），回报 **0.9455**、失败 180 条。计时包含循环内编译，复用了编译缓存。全库评测从首帧开始，另行计时。
 - 在单张 RTX 4090 上固定种子和 8,000 轮预算，MLP 换成 Joint Attention 后，训练从 16.96 分钟增至 20.12 分钟，回报从 0.9300 升至 0.9453，失败从 235 条降至 177 条。结果表还列出了 CPU 仿真搭配 AMD MI300X 训练的实测数据。
 
@@ -353,7 +359,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 - **MetaCircle AI · CFG07 更新 · 2026-12-14。** @guoshaoyang-pku 把 Joint 策略的 29 维动作输出拆为 14 维和 15 维两个输出头。配合 Muon 和新的学习率计划，**一张 H100 80 GB** 训练 G1 策略 1,325 轮用时 **9.72 分钟**。从填充回放缓冲区的第一步计到最终权重写盘，复用了编译缓存。
 - 最终权重在 **129,487 条 BONES-SEED 训练动作**上平均回报 **0.93827**，超过 0.9363 的门槛。**失败 657 条**，比上次 16.08 分钟的记录多 67 条。训练种子 1，评测种子 0，全库评测另用 **18.77 分钟**。维护者两次复评回报为 0.938256 和 0.938265，训练用时取自提交者日志。
-- **待复核。** [PR #5](https://github.com/MetaCircleAI/supermimic-speedrun/pull/5) 另报[一张 A100 40 GB 的候选结果](https://github.com/MetaCircleAI/supermimic-speedrun/blob/c7d3d6818abbaeafe65a3fd8293cfd204e517198/results/a100_muon_rsi_w22e_w19f/README.md)，训练 5.579 分钟，用 8,192 个评测环境测完整动作库，回报 0.937436、失败 354 条。尚待 H100 复核。
+- **待复核 · 2026-12-23 更新。** [PR #5](https://github.com/MetaCircleAI/supermimic-speedrun/pull/5) 已精简为[三组 A100 40 GB 候选](https://github.com/MetaCircleAI/supermimic-speedrun/blob/1c5f55360b3f7829be659c2e5f50e555675e6f18/results/a100_muon_rsi_w22e_w19f/README.md)，均测全库 129,487 条动作（`seed=1`，`eval_seed=0`），待单卡 H100 认证：`w131a`（**4.202 分钟**、回报 0.936427、失败 276 条）、`w110a`（**4.446 分钟**、回报 0.938274、失败 337 条）以及 25,000 轮峰值候选 `w119b`（605.68 分钟、回报 **0.976543**、失败 **34** 条）。
 
 <details>
 <summary>2026-12-03 · Joint + Muon · 16.08 分钟及更早记录</summary>
@@ -429,13 +435,25 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 ### ⭐ XMimic [![GitHub stars](https://img.shields.io/github/stars/nico-bohlinger/xmimic.svg?style=social)](https://github.com/nico-bohlinger/xmimic/stargazers)
 
+[仓库](https://github.com/nico-bohlinger/xmimic) · [运行 v4](https://github.com/nico-bohlinger/xmimic/blob/a5e8e37611b29fcda4bfbac5884922ce371a489b/README.md#how-to-run) · [结果](https://github.com/nico-bohlinger/xmimic/blob/a5e8e37611b29fcda4bfbac5884922ce371a489b/README.md#results) · [逐次训练记录](https://github.com/nico-bohlinger/xmimic/tree/a5e8e37611b29fcda4bfbac5884922ce371a489b/results) · [论文（v1）](https://arxiv.org/pdf/2611.20452)
+
+- **Nico Bohlinger、Jan Peters · v4 更新 · 2026-12-23。** JAX 训练器结合 NablaEngine 1.0.5 仿真、SO(3) 捷联世界模型、左右对称 HL-Gauss critic、Polar Express NorMuon、自定义 CUDA XLA FFI 内核与两级 AOT 编译缓存。评测仍用原版未改动的 `v1` MuJoCo Warp 仿真器。
+- **4 张 H100 SXM 80 GB 平均 5.9 秒（范围 5.4–7.1 秒），单卡 17.3 秒（15.5–20.4 秒）。** 每种配置各跑 8 次，均不含编译（热缓存 AOT 编译 4 卡需 14.0–14.6 秒，冷编译 82.4 秒；单卡热编译 4.1–4.4 秒）。同机 v1 对照为 61.5 秒 / 174.8 秒，v3 为 6.4 秒 / 16.7 秒。约 2 分钟长训在 4 卡和单卡分别达到 0.899 和 0.883 回报，0/40 失败。
+- 每 100 轮评一次，40 条 LAFAN1 训练动作均从首帧开始，各回放 4 次。连续 3 个检查点平均归一化回报 ≥0.82 且零失败，取其中第一个检查点的训练时间。
+
+<a href="https://github.com/nico-bohlinger/xmimic/blob/a5e8e37611b29fcda4bfbac5884922ce371a489b/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xmimic/a5e8e37611b29fcda4bfbac5884922ce371a489b/figures/xmimic.gif" width="480" alt="Bohlinger 与 Peters 原图。XMimic v4 策略在 MuJoCo 中驱动 Unitree G1 跟踪 LAFAN1 动作。"></a><br><sub>Bohlinger 与 Peters 原图。XMimic v4 策略在 MuJoCo 中驱动 Unitree G1 跟踪 LAFAN1 动作，5.9 秒为 4 卡 8 次训练均值。</sub>
+
+<details>
+<summary>2026-12-14 · XMimic v2 结果（8.4 秒 / 26.4 秒）与演示</summary>
+
 [仓库](https://github.com/nico-bohlinger/xmimic) · [运行 v2](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#how-to-run) · [结果](https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#results) · [逐次训练记录](https://github.com/nico-bohlinger/xmimic/tree/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/results)
 
 - **Nico Bohlinger、Jan Peters · v2 更新 · 2026-12-14。** JAX 训练器改用 NablaEngine 仿真，策略按左右对称关系共享权重，四卡配置用两张卡更新策略。评测仍用 v1 的 MuJoCo Warp 仿真器。
 - **4 张 H100 SXM 80 GB 平均 8.4 秒，单卡 26.4 秒。** 每种配置各跑 8 次，均不含编译。同机复测 v1 时，四卡和单卡各跑 4 次，分别用时 61.5 秒和 174.8 秒。
-- 每 100 轮评一次，40 条 LAFAN1 训练动作均从首帧开始，各回放 4 次。连续 3 个检查点平均归一化回报 ≥0.82 且零失败，取其中第一个检查点的训练时间。
 
 <a href="https://github.com/nico-bohlinger/xmimic/blob/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xmimic/7f99ee2f5bc3be6ccacb0b573639f4e1a5f98df5/figures/xmimic.gif" width="480" alt="Bohlinger 与 Peters 原图。看训练 8 秒的策略在 MuJoCo 中控制 G1 转身，左侧 8.4 秒是 8 次训练的均值。"></a><br><sub>Bohlinger 与 Peters 原图。看训练 8 秒的策略在 MuJoCo 中控制 G1 转身，左侧 8.4 秒是 8 次训练的均值。</sub>
+
+</details>
 
 <details>
 <summary>2026-12-03 · XMimic v1 结果与演示</summary>
@@ -597,6 +615,20 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 <br>
 
+<a name="supermimic-pytorch"></a>
+
+### supermimic-pytorch [![GitHub stars](https://img.shields.io/github/stars/lucidrains/supermimic-pytorch.svg?style=social)](https://github.com/lucidrains/supermimic-pytorch/stargazers)
+
+[仓库](https://github.com/lucidrains/supermimic-pytorch) · [实验](https://github.com/lucidrains/supermimic-pytorch/blob/f3698d91c72b4faea17fb996f7538ef519715d26/README.md#experiments) · [测试](https://github.com/lucidrains/supermimic-pytorch/tree/f3698d91c72b4faea17fb996f7538ef519715d26/tests)
+
+- **作者：Phil Wang（lucidrains）· 2026-12-23 新增。** 非官方、可直接 `pip` 安装的 PyTorch 实现，封装了 `WorldModel`、`WorldModelTrainer` 与 `SuperMimic` 想象轨迹 BPTT 训练循环，附带 HalfCheetah、RUKA-v2 灵巧手（含 WiLoR 视频手部重定向）、Unitree Go2、Pollen MicroDuck（步态、双目崎岖地形、起身、360° 视觉躲避球与 1v1 足球）、Asimov-1 人形及 Wonik Allegro 灵巧手脚本。
+- **上游报告：** 在 MuJoCo 仿真中结合前瞻接触预测（`--use_contact_aux`），README 报告 MicroDuck 约 5 分钟（约 8 万环境步）与 Asimov-1 8 分钟内从零涌现步态（8 秒测试 100% 存活、前行 +4.01 m），MicroDuck 双目崎岖地形未见地形存活率 82–88%（真值激光雷达为 97%），Allegro 旋转方块采用 PPO + PCGrad(WM-BPTT) 在 140 万步内平均转 +3.87 圈（纯 PPO 为 +1.20 圈）。
+- **选择时注意：** 未公布 GPU 型号、随机种子数或 G1 LAFAN1 / BONES-SEED 基准，成绩属于作者自建仿真实验，并非原论文复现。MIT 许可。 [核查版本](https://github.com/lucidrains/supermimic-pytorch/blob/f3698d91c72b4faea17fb996f7538ef519715d26/README.md)。
+
+<a href="https://github.com/lucidrains/supermimic-pytorch/blob/f3698d91c72b4faea17fb996f7538ef519715d26/assets/asimov/asimov_gait.mp4"><img src="https://raw.githubusercontent.com/lucidrains/supermimic-pytorch/f3698d91c72b4faea17fb996f7538ef519715d26/assets/asimov/asimov_gait.webp" width="480" alt="仿真 · 使用 SuperMimic WM-BPTT 与前瞻接触预测从零训练的 Asimov-1 步态"></a><br><sub>仿真 · SuperMimic WM-BPTT 与前瞻接触预测从零训练的 Asimov-1 人形步态；点击查看 MP4</sub>
+
+<br>
+
 <a name="supermimic_vibe"></a>
 
 ### supermimic_vibe [![GitHub stars](https://img.shields.io/github/stars/dhmbb2/supermimic_vibe.svg?style=social)](https://github.com/dhmbb2/supermimic_vibe/stargazers)
@@ -725,6 +757,22 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 <br>
 
+<a name="supervisualmimic"></a>
+
+<a name="-supervisualmimic"></a>
+
+### ⭐ SuperVisualMimic [![GitHub stars](https://img.shields.io/github/stars/SuperVisualMimic/SuperVisualMimic.svg?style=social)](https://github.com/SuperVisualMimic/SuperVisualMimic/stargazers)
+
+[仓库](https://github.com/SuperVisualMimic/SuperVisualMimic) · [论文](https://arxiv.org/abs/2612.23596) · [项目主页](https://supervisualmimic.github.io/) · [网页交互演示](https://supervisualmimic.github.io/#demo) · [基线与结果](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/baselines/README.md) · [数据集](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/docs/DATA.md) · [G1 真机录像](https://supervisualmimic.github.io/#hardware)
+
+- **作者：Yilang Liu、Haoxiang You、Xihang Yu、Eric Yang Yu 等 · 2026-12-23 新增。** 基于官方 SuperMimic（`HybridRobotics/supermimic`）扩展出面向 Unitree G1 的单阶段深度感知控制：单一策略直接读取机载深度图与方向指令，跨越沟壑、攀爬高墙并落地滚翻，无需额外的教师—学生蒸馏阶段。
+- **上游报告：** 单张 NVIDIA RTX PRO 6000 Blackwell（96 GB，4,096 并行环境，3 次运行均值），**Parkour16**（16 类障碍；1,322 条训练 / 296 条留出）训练至 90,000 轮需 **6.9 小时**（基线对比表计入全流程共 7.6 小时），**PHP5**（5 组 PHP 技能包；266 条训练 / 30 条留出）训练至 20,000 轮需 **1.6 小时**。在未见地形的 185 条留出障碍动作上（按 clock 与 commander 及末 4 个检查点平均），`svm train` 三个种子分别完成 **162.9 / 163.9 / 154.9** 条，高于两阶段 `tracker + distill-ppo` 的 `126.8 / 126.1 / 133.5`（4.1 + 8.2 小时），而 `wm-ppo` 与 `ppo` 均不超过 0.5 条。
+- **选择时注意：** 附浏览器交互仿真与 4 段 G1 真机机载深度定性演示（50.8 cm 支撑跳、40 cm 跨沟、38.1 cm 登箱、50.8 cm 手撑攀箱）；目前尚未公布真机统计成功率，仓库不分发预训练权重（需运行 `svm train` 从零训练），真机部署代码标注为即将开源。Apache-2.0 许可。 [核查版本](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/README.md)。
+
+<a href="https://supervisualmimic.github.io/#vision"><img src="https://raw.githubusercontent.com/SuperVisualMimic/SuperVisualMimic/cf889b3f23abd894812b4dd0877268d08aa7a052/docs/media/parkour.gif" width="480" alt="SuperVisualMimic · 仿真 Unitree G1 根据机载深度射线连续跨沟、攀爬 1.34 m 高墙并滚翻起身"></a><br><sub>SuperVisualMimic · 仿真 G1 凭机载深度（蓝色射线）连续跨沟、爬上 1.34 m 高墙并滚翻起身；点击查看项目视觉与真机视频。</sub>
+
+<br>
+
 <a name="go2-supermimic"></a>
 
 <a name="-go2-supermimic"></a>
@@ -747,13 +795,25 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 ### ⭐ XSoma [![GitHub stars](https://img.shields.io/github/stars/nico-bohlinger/xsoma.svg?style=social)](https://github.com/nico-bohlinger/xsoma/stargazers)
 
+[仓库](https://github.com/nico-bohlinger/xsoma) · [运行 v4](https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/README.md#how-to-run) · [结果](https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/README.md#results) · [计时与日志](https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/results/README.md) · [论文（v1）](https://arxiv.org/pdf/2611.20452)
+
+- **Nico Bohlinger、Jan Peters · v4 更新 · 2026-12-23。** G1 在 Holosoma 起伏地面上跟随速度指令。训练采用 NablaEngine 1.0.5、镜像权重共享世界模型、NorMuon、融合 CUDA 内核与两级 AOT 缓存，并新增可选 `fullret*` 与 `sim2real*` 预设。评测仍用原版 MuJoCo Warp（2,048 台机器人各走 20 秒确定性回合，半尺寸地形）。
+- **4 张 H100 SXM 80 GB 平均 0.99 秒（0.71–1.08 秒），单卡 1.75 秒（1.32–2.17 秒）。** 每种配置各跑 8 次，线速度与偏航角速度跟踪奖励连续 3 个检查点达到 ≥0.95 / ≥0.8 且后续零回落（同机 v1 对照为 40.79 秒 / 126.82 秒；Holosoma FastSAC 为 566.4 秒）。
+- 预热计时扣除启动、编译、cuBLAS 预热和前 20 轮（按[四卡 8 份评测日志](https://github.com/nico-bohlinger/xsoma/tree/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/results/xsoma_v4_4gpu)的 `wall_s` 均值，从程序启动到达标点为 **20.84 秒**，单卡为 **15.17 秒**；热缓存 AOT 启动 4 卡 2.9–3.0 秒、单卡 2.6 秒）。在不预热严格计时（`best4r`，4 次运行）下，达标用时为 **1.89 秒**（1.88–1.89 秒）。
+
+<a href="https://github.com/nico-bohlinger/xsoma/blob/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xsoma/22f1d3ce2abedfb9a88d1f9490ec2342cd0f1263/figures/xsoma.gif" width="480" alt="Bohlinger 与 Peters 原图。XSoma v4 策略在 MuJoCo 中控制 G1 走过 Holosoma 起伏地面和浅坑。"></a><br><sub>Bohlinger 与 Peters 原图。XSoma v4 策略在 MuJoCo 中控制 G1 走过 Holosoma 起伏地面和浅坑，0.99 秒为 4 卡预热计时 8 次均值。</sub>
+
+<details>
+<summary>2026-12-14 · XSoma v2 结果（1.24 秒 / 2.66 秒）与演示</summary>
+
 [仓库](https://github.com/nico-bohlinger/xsoma) · [运行 v2](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/README.md#how-to-run) · [结果](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/README.md#results) · [计时与日志](https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/results/README.md)
 
-- **Nico Bohlinger、Jan Peters · v2 更新 · 2026-12-14。** G1 在 Holosoma 起伏地面上跟随速度指令。训练用 NablaEngine，评测用 MuJoCo Warp，在半尺寸地形上让 2,048 个机器人各走 20 秒。
-- **4 张 H100 SXM 80 GB 平均 1.24 秒，单卡 2.66 秒。** 每种配置各跑 4 次。线速度和偏航角速度跟踪奖励分别达到 0.95 和 0.8，连续保持 3 个检查点，取其中第一个的时间。此后 15–30 秒的短程测试中，两项均未再跌破门槛。
-- 默认计时扣除启动、编译、cuBLAS 预热和前 20 轮。按[四卡的 4 份评测日志](https://github.com/nico-bohlinger/xsoma/tree/f05c91249b1ea7e78cc7684254465701449941df/results/xsoma_v2_4gpu)中 `wall_s` 取均值，从程序启动到同一达标点约 **27.0 秒**。单卡若计入首次运行时调用、仍扣除编译，达标用时为 **2.86 秒**。
+- **Nico Bohlinger、Jan Peters · v2 更新 · 2026-12-14。** 训练改用 NablaEngine，评测仍用 MuJoCo Warp（半尺寸地形 2,048 台机器人各 20 秒）。
+- **4 张 H100 SXM 80 GB 平均 1.24 秒，单卡 2.66 秒**（各 4 次，预热计时；4 卡从启动计 `wall_s` 均值为 27.0 秒，单卡计入首次运行时调用但不含编译为 2.86 秒）。
 
 <a href="https://github.com/nico-bohlinger/xsoma/blob/f05c91249b1ea7e78cc7684254465701449941df/README.md#results"><img src="https://raw.githubusercontent.com/nico-bohlinger/xsoma/f05c91249b1ea7e78cc7684254465701449941df/figures/xsoma.gif" width="480" alt="Bohlinger 与 Peters 原图。看训练 1.6 秒的策略在 MuJoCo 中控制 G1 走过起伏地面，左侧 1.24 秒是平均达标用时。"></a><br><sub>Bohlinger 与 Peters 原图。看训练 1.6 秒的策略在 MuJoCo 中控制 G1 走过起伏地面，左侧 1.24 秒是平均达标用时。</sub>
+
+</details>
 
 <details>
 <summary>2026-12-03 · XSoma v1 结果与演示</summary>
@@ -781,6 +841,18 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 - **选择时注意：** PHP 动作包未随仓库分发，需要另行提供。这是上游单项演示与训练耗时报告，不是与 PPO 或 SuperMimic 的独立基准比较。 [核查版本](https://github.com/yhx1203/supermimic_parkour/blob/f398519453a25b3f10722626b7356266d8b7f875/README.md)。
 
 <a href="https://github.com/yhx1203/supermimic_parkour/blob/f398519453a25b3f10722626b7356266d8b7f875/doc/%E5%BD%95%E5%B1%8F%202026%E5%B9%B410%E6%9C%8826%E6%97%A5%2016%E6%97%B641%E5%88%8626%E7%A7%92.gif"><img src="https://raw.githubusercontent.com/yhx1203/supermimic_parkour/f398519453a25b3f10722626b7356266d8b7f875/doc/%E5%BD%95%E5%B1%8F%202026%E5%B9%B410%E6%9C%8826%E6%97%A5%2016%E6%97%B641%E5%88%8626%E7%A7%92.gif" width="720" alt="仿真 · G1 跨越 130 cm 跑酷障碍"></a><br><sub>仿真 · 五项技能 PHP 跑酷策略，11.5 秒上游演示</sub>
+
+<br>
+
+<a name="quadruped-supermimic"></a>
+
+### Quadruped Lab · SuperMimic [![GitHub stars](https://img.shields.io/github/stars/kkmjj0721/quadruped_supermimic.svg?style=social)](https://github.com/kkmjj0721/quadruped_supermimic/stargazers)
+
+[仓库](https://github.com/kkmjj0721/quadruped_supermimic) · [安装](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/docs/setup.md) · [计时汇总](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/model/2026-12-09_00-28-07_149407/timing_summary.json) · [公开权重](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/model/2026-12-09_00-28-07_149407/model_10000.pt)
+
+- **作者：kkmjj0721 · 2026-12-23 新增。** 基于 mjlab 将 SuperMimic 可微世界模型与混合专家历史策略用于 Unitree Go2 平地与粗糙地形盲速度跟踪，支持 TorchScript / ONNX 导出及 MuJoCo / Viser 回放。
+- **上游报告：** 在单张 RTX 4090 上运行 `Unitree-Go2-SuperMimic-Rough`（10,000 轮，4,096 并行环境，seed 0，不含预填共 1.024 亿条真实转移），README 实测表报告入口总耗时 **25 分 52.7 秒**（含初始化、预填、编译与 CUDA Graph 捕获）；末段 500 轮（第 9,501–10,000 轮）训练日志报告平均地形等级 **3.43 / 5**、线速度 RMSE **0.354 m/s**、偏航角速度 RMSE **0.248 rad/s**、回合失败率 **0.51%**（36 次失败对 7,015 次超时）。
+- **选择时注意：** 上述指标采集自含探索噪声、域随机化和地形课程的训练窗口，未提供独立确定性策略评测；此外仓库当前附带的权重目录（`2026-12-09`，入口总耗时 `1,580.6 秒`）比 README 表引用的 12 月 8 日运行晚一天。仓库暂无可视化演示素材或真机测试。MIT 许可。 [核查版本](https://github.com/kkmjj0721/quadruped_supermimic/blob/8031b065143e645b5dc4e9218a6e83aec2e3d592/README.md)。
 
 <br>
 
@@ -830,27 +902,30 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 ### ⭐ SuperMimic for Robot Manipulation [![GitHub stars](https://img.shields.io/github/stars/emoPointer/supermimic_manipulation.svg?style=social)](https://github.com/emoPointer/supermimic_manipulation/stargazers)
 
-[仓库](https://github.com/emoPointer/supermimic_manipulation) · [安装](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#install) · [结果](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#results) · [Square / Drawer](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#square-and-drawer)
+[仓库](https://github.com/emoPointer/supermimic_manipulation) · [方法思路](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.zh-CN.md#方法思路) · [局限性分析](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.zh-CN.md#局限性分析) · [快速上手](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.zh-CN.md#快速上手) · [任务几何](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/kuka_tasks.md)
 
-- **作者：Zhiqiang Zhou（emoPointer）。** 在 mjlab / MuJoCo Warp 中以仿真 ARX5 机械臂实现五种基于状态的操作任务，提供 SuperMimic、PPO 基线及分阶段 reset bank。
-- **更新 · 2026-12-14** [`kuka` 分支](https://github.com/emoPointer/supermimic_manipulation/tree/kuka)为 iiwa 7 与 Robotiq 2F-85 提供 [15 个 CLab 脚本任务和装箱策略训练示例](https://github.com/emoPointer/supermimic_manipulation/blob/d77735af08aa58019830e5473af770a6615c6ec1/README.md#kuka-branch)。15 项指脚本专家覆盖的任务数，下方策略成绩均来自 `main` 分支的 ARX5。
-- **Update（2026-11-03 核查）：** 新增 Square 螺母插装和 Drawer 放入物体后关抽屉。单张共享 A100 80 GB 上，选定检查点分别训练 **16k / 10.5 小时、4k / 3.4 小时**，在留出 reset bank 上总体成功率为 **95.0%、90.2%**；每类 64 回合，分别覆盖 5 类 / 7 类起点。原 Lemon、BoxInBin、MugHang 三项结果保留在下方。 [评测来源](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#results)。
-- **选择时注意：** 总体指标同时含完整任务和中途阶段起点；第 0 类完整任务分别为 **95%、81%**。第二个训练种子分别为 **93.8%、75.9%**，Drawer 存在检查点波动。新增两项权重和 reset bank 尚未发布；上游提供收集、训练和评测命令，耗时受共卡影响。
+- **作者：Zhiqiang Zhou（emoPointer）· 2026-12-23 更新。** 将 `main` 分支整体重构为基于 mjlab / MuJoCo Warp 的 **12 项 KUKA iiwa 7 + Robotiq 2F-85** 状态操作任务集（`box_in_bin`、`banana`、`knob_turn`、`shelf_place`、`door_open`、`tee_place`、`hook_pull`、`square`、`mug_hang`、`gear_mesh`、`drawer`、`cup_stack`），取代此前的 5 项 ARX5 任务。
+- **方法与评测配置：** 结合 OmniReset 风格脚本专家重置课程、仅预测物理状态的紧凑 MLP 世界模型（4.5–4.8M 参数）、可微正运动学、16 步想象中的解析奖励与几何松手代理、Muon+Adam 混合优化，以及未修改的原生 FP64 关节阻抗控制评测。
+- **选择时注意：** 当前 `main` README 展示全部 12 项任务从固定 home 姿态出发的 3 回合确定性 `full_task` 演示（2 倍速、0 次硬停止），并总结了五项结构性局限（逐任务想象工程、900+ 步长多物体任务上的 16 步时域、critic 引导膨胀、均匀多类重置梯度干扰及特权状态/脚本专家依赖），未公布 12 项任务的汇总成功率表或 KUKA 预训练权重。原 5 项 ARX5 成绩保留在下方历史记录中。MIT 许可。 [核查版本](https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/README.zh-CN.md)。
 
-<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif" width="480" alt="上游仿真 · Square；留出物体/目标、机械臂 home 起点，前两个回合"></a><br><sub>上游仿真 · Square；留出物体/目标、机械臂 home 起点，前两个回合</sub>
-
-<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif" width="480" alt="上游仿真 · Drawer；相同 home 起点协议，前两个回合，2 倍速"></a><br><sub>上游仿真 · Drawer；相同 home 起点协议，前两个回合，2 倍速</sub>
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/gear_mesh.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/gear_mesh.gif" width="100%" alt="仿真 · KUKA iiwa 7 gear_mesh 任务，3 个完整回合，2 倍速"></a><br><sub><code>gear_mesh</code> · 3 个完整任务回合，2 倍速</sub></td>
+    <td width="50%" align="center"><a href="https://github.com/emoPointer/supermimic_manipulation/blob/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/cup_stack.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/89eb1c9e8bc32dcdb37861caf65ab7fe893fda17/docs/media/cup_stack.gif" width="100%" alt="仿真 · KUKA iiwa 7 cup_stack 任务，3 个完整回合，2 倍速"></a><br><sub><code>cup_stack</code> · 3 个完整任务回合，2 倍速</sub></td>
+  </tr>
+</table>
 
 <details>
-<summary>历史结果 · 2026-11-03 更新前：Lemon / BoxInBin / MugHang、已发布权重及原演示</summary>
+<summary>2026-12-14 及更早 · 已取代的 5 项 ARX5 任务（Square、Drawer、Lemon、BoxInBin、MugHang）</summary>
 
-[仓库](https://github.com/emoPointer/supermimic_manipulation) · [安装](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md#install) · [结果](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md#results)
+[仓库](https://github.com/emoPointer/supermimic_manipulation/tree/eda7da480c6d92a68cc41c9628b7efdae08cae23) · [结果](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#results) · [Square / Drawer](https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/README.md#square-and-drawer)
 
-- **作者：Zhiqiang Zhou（emoPointer）。** 在 mjlab / MuJoCo Warp 中把 SuperMimic 迁移到仿真 ARX5 机械臂的基于状态操作任务，包括 Lemon、BoxInBin 和 MugHang。
-- **上游报告：** 各任务使用第 4,000 轮检查点，在独立测试 reset bank 上完成 256 个完整回合，Lemon、BoxInBin、MugHang 成功率分别为 **100.0%、94.9%、96.9%**；单张 A100 80 GB 共卡训练耗时 **1.8 / 1.9 / 2.8 小时**。
-- **选择时注意：** 使用 OmniReset 式重置类别缩短有效时域，想象阶段以可微几何代理替换接触成功判据；策略只输入低维状态。检查点与 reset bank 已在 Hugging Face 发布。 [核查版本](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md)。
+- **ARX5 五项任务成绩（单张共享 A100 80 GB）：** 4,000 轮时 Lemon、BoxInBin、MugHang 在 256 个完整留出回合上成功率分别为 **100.0% / 94.9% / 96.9%**，训练耗时 **1.8 / 1.9 / 2.8 小时**。Square 螺母插装（**16k / 10.5 小时**）与 Drawer（**4k / 3.4 小时**）跨重置类别总体成功率为 **95.0% / 90.2%**（第 0 类完整任务 **95% / 81%**；第二个种子 **93.8% / 75.9%**，Drawer 存在检查点波动）。
+- 旧版 ARX5 的 Lemon、BoxInBin、MugHang 权重与 reset bank 发布在 Hugging Face；Square 与 Drawer 未发布权重。 [更早 ARX5 快照](https://github.com/emoPointer/supermimic_manipulation/blob/810e5768c50117d2fec75f20f9e643a11cd0882b/README.md)。
 
-<a href="https://github.com/emoPointer/supermimic_manipulation"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/810e5768c50117d2fec75f20f9e643a11cd0882b/docs/media/lemon.gif" width="480" alt="仿真 · ARX5 Lemon 任务的两个保留初态回放"></a><br><sub>仿真 · ARX5 Lemon 任务 · 两个保留初态回放</sub>
+<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/square.gif" width="480" alt="上游仿真 · ARX5 Square；留出物体/目标、机械臂 home 起点，前两个回合"></a><br><sub>历史 ARX5 仿真 · Square；留出物体/目标、机械臂 home 起点，前两个回合</sub>
+
+<a href="https://github.com/emoPointer/supermimic_manipulation/blob/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif"><img src="https://raw.githubusercontent.com/emoPointer/supermimic_manipulation/eda7da480c6d92a68cc41c9628b7efdae08cae23/docs/media/drawer.gif" width="480" alt="上游仿真 · ARX5 Drawer；相同 home 起点协议，前两个回合，2 倍速"></a><br><sub>历史 ARX5 仿真 · Drawer；相同 home 起点协议，前两个回合，2 倍速</sub>
 
 </details>
 
@@ -966,8 +1041,6 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 
 面向机器人本体、仿真器或硬件平台的移植，以及动作重定向工具。
 
-本分类的 Stars 排序于 **2026-11-16** 更新。
-
 <a name="supermimic-quadruped"></a>
 
 ### SuperMimic-Quadruped [![GitHub stars](https://img.shields.io/github/stars/Houserz/supermimic-quadruped.svg?style=social)](https://github.com/Houserz/supermimic-quadruped/stargazers)
@@ -1010,6 +1083,20 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <a href="https://github.com/panhainan2020/SuperMimic-MuJoCo/blob/db045afa9c52458f213e2c66037387e9c109a03a/README.md"><img src="assets/community/mujoco-evaluation.png" width="720" alt="报告截图 · LAFAN 训练动作与未见 100STYLE 动作"></a><br><sub>报告截图 · LAFAN 训练动作与未见 100STYLE 动作</sub>
 
 [完整视频展示](https://supermimic-mujoco-results.zippyaspen7.chatgpt.site)
+
+<br>
+
+<a name="macmimic"></a>
+
+### MacMimic [![GitHub stars](https://img.shields.io/github/stars/yusenthebot/macmimic.svg?style=social)](https://github.com/yusenthebot/macmimic/stargazers)
+
+[仓库](https://github.com/yusenthebot/macmimic) · [复现指南](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/REPRODUCE.md) · [评测 JSON](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/results/full_evaluation.json) · [收敛 JSON](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/results/convergence.json)
+
+- **作者：yusenthebot · 2026-12-23 新增。** 面向 Apple Silicon 的 Unitree G1 本机动作跟踪移植，将 8 线程 C++ `mujoco.rollout` 物理仿真（最多 2,048 个环境）与 `torch.compile` Inductor Metal / MPS 内核配对，采用缩小的结构化世界模型（512×3）、32 步想象、Muon、镜像增广与策略 EMA。
+- **上游报告：** 单台 **Apple M5 Max（64 GB）**上，分阶段单种子方案在 10,250 / 10,500 / 10,750 连续三个检查点均完成 **40 / 40 条 LAFAN1 动作**，补零归一化回报 **0.832**（首帧开始确定性评测，无重置、噪声或随机化）。所选分支累计训练 **97.59 分钟**，全部主训练试验合计 **152.81 分钟**。
+- **选择时注意：** 仅为 40 条训练动作上的仿真结果（单种子，并非 129,514 条 BONES-SEED 复现或真机验证）。原创代码采用 MITNC-1.0，上游部分保留 MIT；仓库不分发权重与数据集。 [核查版本](https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/README.md)。
+
+<a href="https://github.com/yusenthebot/macmimic/blob/fd697fe7e3718bce596c506fa7a69a37793c9422/README.md"><img src="https://raw.githubusercontent.com/yusenthebot/macmimic/fd697fe7e3718bce596c506fa7a69a37793c9422/docs/figures/supermimic-figure.png" width="720" alt="MacMimic · CPU MuJoCo 采样与 Apple Metal/MPS 训练运行时框图"></a><br><sub>MacMimic · CPU MuJoCo 采样与 Apple Metal/MPS 运行时框图</sub>
 
 <br>
 
