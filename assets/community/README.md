@@ -1,5 +1,20 @@
 # Community media credits
 
+## December 29, 2026 previews
+
+- **Nico Bohlinger and Jan Peters.** The refreshed [XMimic v6 GIF](https://github.com/nico-bohlinger/xmimic/blob/63858b80f0a8e9a988a6a5afd7a9fd75ddf196bb/figures/xmimic.gif) (`63858b80f0a8e9a988a6a5afd7a9fd75ddf196bb`) and [XSoma v5 GIF](https://github.com/nico-bohlinger/xsoma/blob/0818f0495b6abbab9bcc98ee485a1b83cbb1ea90/figures/xsoma.gif) (`0818f0495b6abbab9bcc98ee485a1b83cbb1ea90`) show MuJoCo replays of policies from the v6 and v5 releases. Both are embedded unchanged at 480 px. The training times reported in the catalog now start at program launch; these demonstrations are not the full-library evaluations. See the authors’ [XMimic terms](https://github.com/nico-bohlinger/xmimic/blob/63858b80f0a8e9a988a6a5afd7a9fd75ddf196bb/README.md#license) (LAFAN1-derived media under CC BY-NC-ND 4.0) and [XSoma notices](https://github.com/nico-bohlinger/xsoma/blob/0818f0495b6abbab9bcc98ee485a1b83cbb1ea90/THIRD_PARTY_NOTICES.md).
+- **Yen-Jen Wang et al. (MimicNow).** The local [MimicNow GIF](mimicnow.gif) is an 8-second excerpt from the first 8 seconds of the project page’s [12.2-second real-G1 clip](https://mimicnow.github.io/media/hero_real.mp4), retrieved December 29, 2026. It is scaled to 480 × 270, sampled at 10 fps, limited to 128 colors, and has no audio; frame order and playback speed are preserved. It shows the hardware motions presented on the project page, not the 129,514-clip simulation evaluation. The repository is Apache-2.0; BONES-SEED motion data retains its own terms. Rights in the footage remain with its authors, and this excerpt is excluded from the catalog’s CC0 dedication.
+- **Unitree Robotics.** The upstream [side.webp](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/blob/3f11f6ecd60caf33df4acaa15f22f1a0933143ef/docs/side.webp) (`3f11f6ecd60caf33df4acaa15f22f1a0933143ef`) is an animated WebP of the physical Dex5s hand spinning a pen. It is embedded unchanged from the pinned revision at 480 px and linked to the upstream file. The quantitative 93.4% / 86.3% results are simulation success rates; the repository is BSD-3-Clause. Rights in the footage remain with Unitree, and the preview is excluded from the catalog’s CC0 dedication.
+MimicNow GIF conversion (FFmpeg 4.4.2):
+
+```sh
+ffmpeg -ss 0 -t 8 -i hero_real.mp4 -filter_complex \
+  "[0:v]fps=10,scale=480:-2:flags=lanczos,setsar=1,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+  -an -loop 0 mimicnow.gif
+```
+
+- **OMEGA-i (Ω-Tracker).** The [browser-demo preview](https://github.com/OMEGA-i/OmegaTracker/blob/4365aadaebdc1c871f00afc7023f757e8a342976/pages/preview.png) (`4365aadaebdc1c871f00afc7023f757e8a342976`) shows the Ω-Tracker demo with selectable G1, H2, A3 and SIH2300 policies. It is embedded unchanged at 480 px and linked to the interactive demo. No top-level code license was found at the reviewed revision; rights remain with OMEGA-i, and the preview is excluded from the catalog’s CC0 dedication.
+
 ## December 23, 2026 previews
 
 - **Yilang Liu, Haoxiang You, Xihang Yu, Eric Yang Yu et al. (SuperVisualMimic).** The unmodified [parkour animation](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/docs/media/parkour.gif) (`cf889b3f23abd894812b4dd0877268d08aa7a052`) shows a simulated Unitree G1 using onboard depth rays to jump gaps, climb a 1.34 m wall and roll to its feet. Embedded unchanged at 480 px and linked to the project page. See [Apache-2.0](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/LICENSE) and [NOTICE](https://github.com/SuperVisualMimic/SuperVisualMimic/blob/cf889b3f23abd894812b4dd0877268d08aa7a052/NOTICE).
