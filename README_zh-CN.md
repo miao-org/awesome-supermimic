@@ -38,12 +38,12 @@
 
 - [原始 SuperMimic](#原始-supermimic)
 - [训练时间、设备与效果对照](docs/project-review-2026-12-29.zh-CN.md)
-- [社区项目（51）](#社区项目)
+- [社区项目（52）](#社区项目)
   - 🔬 [复现、方法与训练框架（23）](#复现方法与训练框架)
   - 👁️ [感知与地形（7）](#感知地形与四足任务)
   - 🦾 [操作与灵巧手（6）](#操作与灵巧手)
   - 💪 [肌肉与交互（2）](#肌肉驱动交互与诊断)
-  - 🤖 [本体移植（9）](#机器人移植与重定向)
+  - 🤖 [本体移植（10）](#机器人移植与重定向)
   - 🚀 [真机部署（2）](#真机部署与-sim2real)
   - 💡 [直观学习（2）](#方法借鉴与探索)
 - [相关方法与基线](#相关方法与基线)
@@ -98,9 +98,9 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 - **感知跑酷、移植与操作。** [SuperVisualMimic](#supervisualmimic) 用 6.9 小时训练深度跑酷；[Ω-Tracker](#omega-tracker) 是改名后的 SuperMimicKit，浏览器演示支持 G1、H2、A3 与 SIH2300；[supermimic_manipulation](#supermimic-for-robot-manipulation) 保留 12 项 KUKA 任务；[Quadruped Lab](#quadruped-supermimic) 用 25 分 52.7 秒移植 Go2。
 - **许可与待复核提交。** [UniSuperMimic](#unisupermimic) 的 `main` 保持 MITNC-1.0，mjwarp 版 SuperVisualMimic 移植仍在 PR #104；[SuperMimic Speedrun](#supermimic-speedrun) PR #5 仍列出未经认证的 A100 候选。
 
-**51 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
+**52 个项目，按用途分为 7 类。** 每个项目只收录一次，跨方向的能力在介绍中说明。下表保留各方向的推荐入口，⭐ 表示有值得阅读的实验、工具或示例。
 
-各分类的条目和精选表均按 2026-12-29 的仓库 Stars 降序排列，同数按仓库全名排序。徽章实时更新，实验数据和演示来自项目作者。
+各分类的条目和精选表均按 2026-12-29 的仓库 Stars 降序排列（本体移植为 2026-12-31），同数按仓库全名排序。徽章实时更新，实验数据和演示来自项目作者。
 
 <a name="精选项目"></a>
 
@@ -206,7 +206,7 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 <td valign="top"><strong>单张 RTX 5090 平均 6.3 分钟达到留出集回报 0.83。</strong> MS-Human-700 用 972 条 KIT 动作训练、108 条留出动作评测，三个种子，编译缓存已预热。</td>
 </tr>
 <tr>
-<td rowspan="1" valign="top"><a href="#机器人移植与重定向">🤖&nbsp;本体移植（9）</a></td>
+<td rowspan="1" valign="top"><a href="#机器人移植与重定向">🤖&nbsp;本体移植（10）</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-retargeted">SuperMimic Retargeted</a></strong>&nbsp;<a href="https://github.com/tianshuwu/supermimic-retargeted/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tianshuwu/supermimic-retargeted.svg?style=social"></a><br>作者：tianshuwu</td>
 <td valign="top"><strong>同一套重定向流程支持 G1、X2、A3。</strong> 每种本体用两张 RTX 6000D 训练，按 198 条验证动作选模，分别失败 1、0、1 条。X2 的成绩来自手腕修正前的版本。</td>
 </tr>
@@ -1223,6 +1223,20 @@ SONIC 用 **128 张 NVIDIA L40 训练 7 天**，累计约 **21,000 GPU 小时**�
 - **选择时注意：** 提供 PICO 全身遥操、MuJoCo sim2sim 和 Jetson Orin 部署工具；全身控制已完成仿真与板上假 SDK 测试，尚未驱动真机电机。预训练权重未发布。该演示是单个示例，并非大规模留出测试；仍有抬脚偏低和位置漂移，且两条在 Isaac Lab 中完成的动作在 MuJoCo 中会摔倒。 [核查版本](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/README.md) · [部署状态](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/deploy/README.md)。
 
 <a href="https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/demo/langzi_bumi_sim.mp4"><img src="assets/community/bumi-simulation.gif" width="480" alt="Bumi 仿真 · 视频动作示例第 10–18 秒，仅保留机器人画面"></a><br><sub>仿真 · 74.6 秒示例中的 8 秒片段，仅保留机器人画面，原速播放；点击查看完整对比视频。</sub>
+
+<br>
+
+<a name="quadmimic"></a>
+
+### QuadMimic [![GitHub stars](https://img.shields.io/github/stars/nipan1986-sketch/QuadMimic.svg?style=social)](https://github.com/nipan1986-sketch/QuadMimic/stargazers)
+
+[仓库](https://github.com/nipan1986-sketch/QuadMimic) · [安装](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#supermimic) · [配对评估](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#first-paired-run) · [地形实验](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/M9.md)
+
+- **作者：nipan1986-sketch。** 基于 [Houserz 的四足移植](#supermimic-quadruped)，在 mjlab / MuJoCo Warp 中为 **Aegis、Go2 和 L2F** 各自微调一个 SuperMimic 跟踪器。也可冻结跟踪器，用 PPO 学习地形修正量。
+- **上游报告（仿真，2026-12-31 核查）：** 单张 RTX A6000，单个训练种子，每种本体 22 段训练动作，512 个并行环境，回放预热后联合更新 44 次。监督学习基线和微调后的跟踪器在每种本体上均通过 **28/28 个平地用例**（7 个留出任务 × 4 次重置）。
+- **选择时注意：** 三种本体的机身 XY 误差中位数均降低，但 Go2 足端误差略有上升。此次短训练验证的是流程，不能据此推断真机鲁棒性。CPU 快速示例使用监督模仿，并非微调后的跟踪器。[核查版本](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md)。
+
+<a href="https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#first-paired-run"><img src="assets/community/quadmimic-m8.png" width="720" alt="QuadMimic 仿真报告：三种四足本体在微调前后的跟踪误差"></a><br><sub>报告节选 · 仿真中监督初始化与 SuperMimic 微调的配对结果。点击查看原表和实验局限。</sub>
 
 <br>
 

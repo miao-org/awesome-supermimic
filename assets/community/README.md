@@ -1,5 +1,9 @@
 # Community media credits
 
+## December 31, 2026 preview
+
+- **nipan1986-sketch (QuadMimic).** [QuadMimic M8 table](quadmimic-m8.png) is a locally rendered screenshot of the [first paired run](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#first-paired-run) at `b0180e85d06e3c2127f77ae9f34d0e697f738fc6`. The excerpt preserves the heading, protocol, units and full table through the L2F row. Rendered from Markdown in Chromium at 2× and displayed at 720 px. It reports a single-seed simulation comparison, not an independent measurement or hardware footage. The source excerpt retains its original terms and is excluded from the collection’s CC0 dedication.
+
 ## December 29, 2026 previews
 
 - **Nico Bohlinger and Jan Peters.** The refreshed [XMimic v6 GIF](https://github.com/nico-bohlinger/xmimic/blob/63858b80f0a8e9a988a6a5afd7a9fd75ddf196bb/figures/xmimic.gif) (`63858b80f0a8e9a988a6a5afd7a9fd75ddf196bb`) and [XSoma v5 GIF](https://github.com/nico-bohlinger/xsoma/blob/0818f0495b6abbab9bcc98ee485a1b83cbb1ea90/figures/xsoma.gif) (`0818f0495b6abbab9bcc98ee485a1b83cbb1ea90`) show MuJoCo replays of policies from the v6 and v5 releases. Both are embedded unchanged at 480 px. The training times reported in the catalog now start at program launch; these demonstrations are not the full-library evaluations. See the authors’ [XMimic terms](https://github.com/nico-bohlinger/xmimic/blob/63858b80f0a8e9a988a6a5afd7a9fd75ddf196bb/README.md#license) (LAFAN1-derived media under CC BY-NC-ND 4.0) and [XSoma notices](https://github.com/nico-bohlinger/xsoma/blob/0818f0495b6abbab9bcc98ee485a1b83cbb1ea90/THIRD_PARTY_NOTICES.md).
