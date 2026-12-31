@@ -38,12 +38,12 @@ Start with the original work below, then choose an implementation by framework a
 
 - [Original SuperMimic](#original-supermimic)
 - [Training time, hardware and results](docs/project-review-2026-12-29.md)
-- [Community projects (51)](#community-projects)
+- [Community projects (52)](#community-projects)
   - 🔬 [Reproductions, methods & frameworks (23)](#reproductions-methods-and-training-frameworks)
   - 👁️ [Perception & terrain (7)](#perception-terrain-and-quadrupeds)
   - 🦾 [Manipulation & hands (6)](#manipulation-and-dexterous-hands)
   - 💪 [Muscles & interaction (2)](#muscle-interaction-and-diagnostics)
-  - 🤖 [Robot ports (9)](#robot-porting-and-retargeting)
+  - 🤖 [Robot ports (10)](#robot-porting-and-retargeting)
   - 🚀 [Real robots (2)](#real-robot-deployment-and-sim2real)
   - 💡 [Learning examples (2)](#inspired-experiments)
 - [Related methods and baselines](#related-methods-and-baselines)
@@ -98,9 +98,9 @@ On the same **129,514 training motions**, the SONIC checkpoint failed **179**, w
 - **Perceptive parkour, ports and manipulation.** [SuperVisualMimic](#supervisualmimic) trains depth parkour in 6.9 h; [Ω-Tracker](#omega-tracker) is the renamed SuperMimicKit and runs G1, H2, A3 and SIH2300 in its browser demo; [supermimic_manipulation](#supermimic-for-robot-manipulation) keeps its 12-task KUKA suite; [Quadruped Lab](#quadruped-supermimic) ports Go2 at 25 min 52.7 s.
 - **Licensing & pending runs.** [UniSuperMimic](#unisupermimic) keeps MITNC-1.0 on `main` with an open mjwarp SuperVisualMimic port (PR #104); [SuperMimic Speedrun](#supermimic-speedrun) PR #5 still lists uncertified A100 candidates.
 
-**51 projects in 7 categories, grouped by purpose.** Each project appears once; overlapping capabilities are described in its entry. The guide retains complementary starting points; ⭐ marks documented experiments, tools or learning examples.
+**52 projects in 7 categories, grouped by purpose.** Each project appears once; overlapping capabilities are described in its entry. The guide retains complementary starting points; ⭐ marks documented experiments, tools or learning examples.
 
-Within each category, projects and featured entries follow descending repository Stars as of December 29, 2026. Ties use the owner/repository name. Badges update live. Measurements and demos are credited to the upstream teams.
+Within each category, projects and featured entries follow descending repository Stars as of December 29, 2026 (December 31 for robot ports). Ties use the owner/repository name. Badges update live. Measurements and demos are credited to the upstream teams.
 
 <a name="featured-projects"></a>
 
@@ -206,7 +206,7 @@ Within each category, projects and featured entries follow descending repository
 <td valign="top"><strong>6.3 min to 0.83 held-out return on one RTX 5090.</strong> MS-Human-700 trains on 972 KIT clips and is evaluated on 108 others (three seeds, warm caches).</td>
 </tr>
 <tr>
-<td rowspan="1" valign="top"><a href="#robot-porting-and-retargeting">🤖&nbsp;Robot&nbsp;ports&nbsp;(9)</a></td>
+<td rowspan="1" valign="top"><a href="#robot-porting-and-retargeting">🤖&nbsp;Robot&nbsp;ports&nbsp;(10)</a></td>
 <td valign="top" nowrap="nowrap"><strong><a href="#supermimic-retargeted">SuperMimic Retargeted</a></strong>&nbsp;<a href="https://github.com/tianshuwu/supermimic-retargeted/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tianshuwu/supermimic-retargeted.svg?style=social"></a><br>By tianshuwu</td>
 <td valign="top"><strong>One retargeting pipeline for G1, X2 and A3.</strong> Training used two RTX 6000D GPUs per body. On 198 validation clips, the selected policies failed 1, 0 and 1 respectively. X2 was evaluated before a wrist correction.</td>
 </tr>
@@ -1223,6 +1223,20 @@ Robot-, simulator- and hardware-specific ports, together with motion-retargeting
 - **Useful context:** Includes PICO whole-body teleoperation, MuJoCo sim2sim and Jetson Orin deployment tools; whole-body control has passed simulation and on-board fake-SDK tests but has not actuated the real robot. Pretrained weights are not released. The demo is one example, not a broad held-out benchmark; low foot lift and position drift remain, and two motions that succeed in Isaac Lab fall in MuJoCo. [Source snapshot](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/README.md) · [Deployment status](https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/deploy/README.md).
 
 <a href="https://github.com/xiaohu97/Bumi-imitation-learning-supermimic/blob/5b26bc910ef76fdb9422433b9ea6d63fbee08323/demo/langzi_bumi_sim.mp4"><img src="assets/community/bumi-simulation.gif" width="480" alt="Bumi simulation · seconds 10–18 of the video-derived dance example, robot panel only"></a><br><sub>Simulation · 8-second excerpt from the 74.6-second example; robot panel only, original playback speed. Click for the full comparison video.</sub>
+
+<br>
+
+<a name="quadmimic"></a>
+
+### QuadMimic [![GitHub stars](https://img.shields.io/github/stars/nipan1986-sketch/QuadMimic.svg?style=social)](https://github.com/nipan1986-sketch/QuadMimic/stargazers)
+
+[Repository](https://github.com/nipan1986-sketch/QuadMimic) · [Setup](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#supermimic) · [Paired evaluation](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#first-paired-run) · [Terrain study](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/M9.md)
+
+- **By nipan1986-sketch.** Builds on [Houserz’s quadruped port](#supermimic-quadruped) to fine-tune a separate SuperMimic tracker for each of **Aegis, Go2 and L2F** in mjlab / MuJoCo Warp. An optional PPO controller learns terrain corrections with the tracker frozen.
+- **Upstream report (simulation, checked 2026-12-31):** One RTX A6000, one seed, 22 training motions per robot, 512 parallel environments and 44 training updates after replay warmup. Both the supervised baseline and the fine-tuned tracker passed **28/28 flat-ground cases per robot** (seven held-out tasks × four resets).
+- **Useful context:** Median base XY error fell for all three robots, but Go2 foot error rose slightly. This short run tests integration, not real-world robustness. The CPU quickstart uses supervised imitation, not the fine-tuned tracker. [Source snapshot](https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md).
+
+<a href="https://github.com/nipan1986-sketch/QuadMimic/blob/b0180e85d06e3c2127f77ae9f34d0e697f738fc6/BACKENDS.md#first-paired-run"><img src="assets/community/quadmimic-m8.png" width="720" alt="QuadMimic simulation report: baseline and fine-tuned tracking errors for three quadrupeds"></a><br><sub>Report excerpt · Supervised initialization / SuperMimic fine-tuning in simulation. Click for the selectable results and limitations.</sub>
 
 <br>
 
